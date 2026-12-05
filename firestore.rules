@@ -80,7 +80,7 @@ service cloud.firestore {
              data.protein is int && data.protein >= 0 && data.protein <= 1000 &&
              data.carbs is int && data.carbs >= 0 && data.carbs <= 2000 &&
              data.fat is int && data.fat >= 0 && data.fat <= 1000 &&
-             data.source in ['manual', 'preset', 'scanner', 'budget', 'auto'] &&
+             data.source in ['manual', 'preset', 'scanner', 'ai_cam', 'ai_label', 'budget', 'auto'] &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }

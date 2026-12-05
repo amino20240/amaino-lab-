@@ -1,0 +1,42 @@
+{
+  "name": "Amaino Lab — Automated Performance OS",
+  "short_name": "Amaino Lab",
+  "description": "منصة متكاملة لإدارة التمارين، التغذية المصرية، الباركود، ولوحة المدربين — تعمل أوفلاين.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090C15",
+  "theme_color": "#6366F1",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["fitness", "health", "sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ابدأ التمرين",
+      "short_name": "التمرين",
+      "url": "/?tab=plan",
+      "icons": [{ "src": "/icons/icon-192.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "تسجيل وجبة مصرية",
+      "short_name": "التغذية",
+      "url": "/?tab=food",
+      "icons": [{ "src": "/icons/icon-192.svg", "sizes": "192x192" }]
+    }
+  ]
+}
