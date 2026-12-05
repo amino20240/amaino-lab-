@@ -20,7 +20,7 @@ type AnalyticsTab = 'body' | 'strength' | 'calories';
 type BodyMetric = 'weightKg' | 'waistCm' | 'chestCm' | 'armCm';
 
 export function ProgressPage() {
-  const { t, pick } = useI18n();
+  const { t, isAr, pick } = useI18n();
   const profile = useAppStore((s) => s.profile);
   const meals = useAppStore((s) => s.meals);
   const workouts = useAppStore((s) => s.workouts);
@@ -173,7 +173,7 @@ export function ProgressPage() {
         </button>
       </section>
 
-      {/* BENTO MEDIUM 2: INTERACTIVE CHARTS (NEON BLUE #2f6bff) */}
+      {/* BENTO MEDIUM 2: INTERACTIVE CHARTS */}
       <section className="bento-tile bento-medium" style={{ justifyContent: 'flex-start' }}>
         <div className="card-title">
           <span className="card-title-inline">
@@ -229,7 +229,7 @@ export function ProgressPage() {
             </div>
             <InteractiveLineChart
               points={bodyPoints}
-              color="#2f6bff"
+              color="var(--primary-bright)"
               unit={bodyMetric === 'weightKg' ? 'kg' : 'cm'}
               emptyMessage={t.progress.needMoreLogs}
             />
@@ -253,7 +253,7 @@ export function ProgressPage() {
             </select>
             <InteractiveLineChart
               points={strengthPoints}
-              color="#2f6bff"
+              color="var(--primary-bright)"
               unit="kg"
               emptyMessage={t.progress.needWorkoutLogs}
             />
@@ -263,7 +263,7 @@ export function ProgressPage() {
         {chartTab === 'calories' && (
           <InteractiveLineChart
             points={caloriesByDay}
-            color="#2f6bff"
+            color="var(--primary-bright)"
             unit="kcal"
             targetValue={profile.targetKcal}
             emptyMessage={t.progress.needCalorieLogs}
@@ -297,7 +297,11 @@ export function ProgressPage() {
               <img
                 src={photos[photos.length - 1].dataUrl}
                 alt="After"
-                style={{ clipPath: `inset(0 0 0 ${comparePct}%)` }}
+                style={{
+                  clipPath: isAr
+                    ? `inset(0 ${comparePct}% 0 0)`
+                    : `inset(0 0 0 ${comparePct}%)`,
+                }}
               />
             </div>
             <input
@@ -306,7 +310,7 @@ export function ProgressPage() {
               max={100}
               value={comparePct}
               onChange={(e) => setComparePct(Number(e.target.value))}
-              style={{ width: '100%', marginTop: 10, accentColor: '#2f6bff' }}
+              style={{ width: '100%', marginTop: 10, accentColor: 'var(--primary)' }}
             />
           </>
         ) : (

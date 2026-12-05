@@ -31,13 +31,13 @@ import {
 } from '@/utils/calculations';
 
 function muscleColor(hours: number): string {
-  if (hours < 24) return '#f59e0b';
-  if (hours < 48) return '#38bdf8';
-  return '#10b981';
+  if (hours < 24) return '#FFB86B';
+  if (hours < 48) return '#8EE7FF';
+  return '#FFE066';
 }
 
 export function HomePage() {
-  const { t, pick } = useI18n();
+  const { t, isAr, pick } = useI18n();
   const profile = useAppStore((s) => s.profile);
   const selectedDayIdx = useAppStore((s) => s.selectedDayIdx);
   const workouts = useAppStore((s) => s.workouts);
@@ -93,12 +93,20 @@ export function HomePage() {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#2f6bff';
+    const isLight = document.body.classList.contains('light');
+    const lineStroke = isLight ? '#F2570F' : '#FF6B35';
+    const dotFill = isLight ? '#0E8FB5' : '#8EE7FF';
+    const labelFill = isLight ? '#7A5668' : 'rgba(255, 247, 242, 0.72)';
+
+    const mapX = (hr: number) =>
+      isAr ? w - 15 - (hr / 23) * (w - 30) : (hr / 23) * (w - 30) + 15;
+
+    ctx.strokeStyle = lineStroke;
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (let hr = 0; hr <= 23; hr++) {
       const val = 0.45 + 0.42 * Math.sin(((hr - 7) / 14) * Math.PI);
-      const x = (hr / 23) * (w - 30) + 15;
+      const x = mapX(hr);
       const y = h - 20 - Math.max(0.1, Math.min(0.95, val)) * (h - 40);
       if (hr === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
@@ -106,21 +114,24 @@ export function HomePage() {
     ctx.stroke();
 
     const nowHr = new Date().getHours();
-    const nx = (nowHr / 23) * (w - 30) + 15;
+    const nx = mapX(nowHr);
     const nval = 0.45 + 0.42 * Math.sin(((nowHr - 7) / 14) * Math.PI);
     const ny = h - 20 - Math.max(0.1, Math.min(0.95, nval)) * (h - 40);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = dotFill;
     ctx.beginPath();
     ctx.arc(nx, ny, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = labelFill;
     ctx.font = '12px Inter, system-ui';
-    ctx.fillText(t.home.peakWindow, 16, 20);
-  }, [t.home.peakWindow, toolsExpanded]);
+    ctx.textAlign = isAr ? 'right' : 'left';
+    ctx.fillText(t.home.peakWindow, isAr ? w - 16 : 16, 20);
+  }, [isAr, profile.darkTheme, t.home.peakWindow, toolsExpanded]);
 
-  const readinessBadgeClass = readiness >= 80 ? 'ok' : 'info';
   const isRecoveryFocus = readiness < 80;
+  const ringRadius = 10;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc * (1 - readiness / 100);
   const muscleKeys: RecoveryZone[] = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core'];
 
   const latestAssignment = coachAssignments[0];
@@ -150,10 +161,30 @@ export function HomePage() {
             </div>
           </div>
 
-          <span className={`badge ${readinessBadgeClass} tabular-nums`}>
-            <Activity size={13} />
+          <span className="readiness-pill tabular-nums">
+            <svg className="readiness-ring-svg" viewBox="0 0 28 28" aria-hidden="true">
+              <circle
+                cx="14"
+                cy="14"
+                r={ringRadius}
+                fill="none"
+                stroke="var(--outline)"
+                strokeWidth="3"
+              />
+              <circle
+                cx="14"
+                cy="14"
+                r={ringRadius}
+                fill="none"
+                stroke="var(--emerald)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={ringCirc}
+                strokeDashoffset={ringOffset}
+              />
+            </svg>
             <span>
-              {t.home.readiness}: {readiness}%
+              {t.home.readiness}: <bdi dir="ltr">{readiness}%</bdi>
             </span>
           </span>
         </div>
@@ -198,11 +229,11 @@ export function HomePage() {
             </div>
 
             <div>
-              <div className="stat-val tabular-nums" style={{ fontSize: 28, color: 'var(--primary-bright)' }}>
+              <div className="kpi-big-num tabular-nums">
                 {remainingKcal} <span style={{ fontSize: 14, color: 'var(--muted)' }}>kcal</span>
               </div>
               <div className="muted tabular-nums" style={{ marginTop: 2 }}>
-                {t.home.todayKcal}: {todayKcal} / {eff.macros.kcal} ({kcalPct}%)
+                {t.home.todayKcal}: <bdi dir="ltr">{todayKcal} / {eff.macros.kcal}</bdi> ({kcalPct}%)
               </div>
             </div>
 
@@ -222,7 +253,7 @@ export function HomePage() {
               <span>{t.home.macrosBreakdownTitle}</span>
             </span>
             <span className="muted tabular-nums">
-              {todayKcal} / {eff.macros.kcal} kcal
+              <bdi dir="ltr">{todayKcal} / {eff.macros.kcal} kcal</bdi>
             </span>
           </div>
 
@@ -232,19 +263,19 @@ export function HomePage() {
                 label: t.home.proteinShort,
                 val: todayProtein,
                 target: eff.macros.protein,
-                color: '#10b981',
+                color: 'var(--emerald)',
               },
               {
                 label: t.home.carbsShort,
                 val: todayCarbs,
                 target: eff.macros.carbs,
-                color: '#2f6bff',
+                color: 'var(--pink-soft)',
               },
               {
                 label: t.home.fatShort,
                 val: todayFat,
                 target: eff.macros.fat,
-                color: '#f59e0b',
+                color: 'var(--amber)',
               },
             ].map((m) => {
               const pct = Math.min(100, Math.round((m.val / Math.max(1, m.target)) * 100));
@@ -252,7 +283,9 @@ export function HomePage() {
                 <div key={m.label} className="bento-macro-pill">
                   <div className="stat-label">{m.label}</div>
                   <div className="tabular-nums" style={{ fontSize: 14, fontWeight: 800, marginTop: 2 }}>
-                    {m.val}g <span className="muted">/ {m.target}g</span>
+                    <bdi dir="ltr">
+                      {m.val}g <span className="muted">/ {m.target}g</span>
+                    </bdi>
                   </div>
                   <div className="progress-track" style={{ marginTop: 6, height: 6 }}>
                     <div className="progress-fill" style={{ width: `${pct}%`, background: m.color }} />
@@ -270,7 +303,7 @@ export function HomePage() {
               <span>{t.home.hydrationTitle}</span>
             </span>
             <strong className="tabular-nums" style={{ fontSize: 13 }}>
-              {waterCups} / 8 {t.home.cups}
+              <bdi dir="ltr">{waterCups} / 8</bdi> {t.home.cups}
             </strong>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -279,8 +312,8 @@ export function HomePage() {
             </button>
             <div className="progress-track" style={{ flex: 1 }}>
               <div
-                className="progress-fill"
-                style={{ width: `${Math.min(100, (waterCups / 8) * 100)}%`, background: 'var(--cyan)' }}
+                className="progress-fill hydration"
+                style={{ width: `${Math.min(100, (waterCups / 8) * 100)}%` }}
               />
             </div>
             <button type="button" className="btn btn-sm tabular-nums" onClick={() => addWater(1)}>
@@ -304,7 +337,7 @@ export function HomePage() {
               <Utensils size={16} color="var(--emerald)" />
               <span>{t.home.quickLogMeal}</span>
             </span>
-            <ChevronRight size={16} color="var(--muted)" />
+            <ChevronRight size={16} color="var(--muted)" className="rtl-flip-icon" />
           </button>
 
           <button
@@ -319,7 +352,9 @@ export function HomePage() {
               <Droplets size={16} color="var(--cyan)" />
               <span>{t.home.quickWater}</span>
             </span>
-            <span className="badge info tabular-nums">{waterCups}/8</span>
+            <span className="badge info tabular-nums">
+              <bdi dir="ltr">{waterCups}/8</bdi>
+            </span>
           </button>
 
           <button type="button" className="bento-quick-btn" onClick={() => setTab('coach')}>
@@ -327,7 +362,7 @@ export function HomePage() {
               <Bot size={16} color="var(--primary-bright)" />
               <span>{t.home.quickAiCoach}</span>
             </span>
-            <ChevronRight size={16} color="var(--muted)" />
+            <ChevronRight size={16} color="var(--muted)" className="rtl-flip-icon" />
           </button>
         </div>
       </section>
@@ -402,19 +437,21 @@ export function HomePage() {
                     setTab('food');
                   }}
                 >
-                  <ChevronRight size={15} />
+                  <ChevronRight size={15} className="rtl-flip-icon" />
                 </button>
               </div>
             </div>
 
             {/* 24h Bio-Rhythm Strength Curve */}
-            <div className="bento-tile bento-span-6" style={{ background: 'var(--bg)', padding: 14 }}>
+            <div className="bento-tile bento-span-6" style={{ background: 'var(--inner-bg)', padding: 14 }}>
               <div className="card-title">
                 <span className="card-title-inline">
                   <Activity size={16} className="card-title-icon" />
                   <span>{t.home.bioTitle}</span>
                 </span>
-                <span className="muted tabular-nums">{new Date().getHours()}:00</span>
+                <span className="muted tabular-nums">
+                  <bdi dir="ltr">{new Date().getHours()}:00</bdi>
+                </span>
               </div>
               <canvas
                 ref={canvasRef}
@@ -431,7 +468,7 @@ export function HomePage() {
             </div>
 
             {/* Monthly Challenges */}
-            <div className="bento-tile bento-span-6" style={{ background: 'var(--bg)', padding: 14 }}>
+            <div className="bento-tile bento-span-6" style={{ background: 'var(--inner-bg)', padding: 14 }}>
               <div className="card-title">
                 <span className="card-title-inline">
                   <Trophy size={16} color="var(--amber)" />
@@ -442,7 +479,7 @@ export function HomePage() {
                 <div className="stat-box">
                   <div className="stat-label">{t.home.challengeWorkouts}</div>
                   <div className="stat-val" style={{ fontSize: 16 }}>
-                    {monthWorkouts} / 12
+                    <bdi dir="ltr">{monthWorkouts} / 12</bdi>
                   </div>
                   <div className="progress-track" style={{ marginTop: 6 }}>
                     <div
@@ -455,7 +492,7 @@ export function HomePage() {
                 <div className="stat-box">
                   <div className="stat-label">{t.home.challengeVolume}</div>
                   <div className="stat-val" style={{ fontSize: 16 }}>
-                    {monthVol.toLocaleString()} / 50,000
+                    <bdi dir="ltr">{monthVol.toLocaleString()} / 50,000</bdi>
                   </div>
                   <div className="progress-track" style={{ marginTop: 6 }}>
                     <div
@@ -471,7 +508,7 @@ export function HomePage() {
             </div>
 
             {/* 72h Interactive Muscle Recovery Map */}
-            <div className="bento-tile bento-span-12" style={{ background: 'var(--bg)', padding: 14 }}>
+            <div className="bento-tile bento-span-12" style={{ background: 'var(--inner-bg)', padding: 14 }}>
               <div className="card-title">
                 <span className="card-title-inline">
                   <Activity size={16} className="card-title-icon" />
@@ -494,7 +531,7 @@ export function HomePage() {
                     padding: 6,
                   }}
                 >
-                  <circle cx="60" cy="20" r="12" fill="#475569" />
+                  <circle cx="60" cy="20" r="12" fill="var(--outline)" />
                   <rect x="38" y="38" width="44" height="24" rx="6" fill={muscleColor(recovery.chest)} />
                   <rect x="42" y="65" width="36" height="24" rx="5" fill={muscleColor(recovery.core)} />
                   <rect x="20" y="38" width="14" height="16" rx="5" fill={muscleColor(recovery.shoulders)} />

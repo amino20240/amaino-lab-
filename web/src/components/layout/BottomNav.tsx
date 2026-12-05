@@ -52,6 +52,8 @@ export function BottomNav() {
               className={`floating-nav-btn ${activeTab === item.id ? 'active' : ''}`}
               onClick={() => setTab(item.id)}
               aria-current={activeTab === item.id ? 'page' : undefined}
+              aria-label={item.label}
+              title={item.label}
             >
               {item.icon}
               <span className="floating-nav-label">{item.label}</span>
@@ -68,7 +70,7 @@ export function BottomNav() {
             title={t.nav.portal}
           >
             <Users size={18} />
-            {!minimized && <span>{t.nav.portal}</span>}
+            {!minimized && <span className="floating-portal-label">{t.nav.portal}</span>}
           </button>
         )}
 

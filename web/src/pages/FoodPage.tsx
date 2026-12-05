@@ -326,15 +326,17 @@ export function FoodPage() {
 
       {/* COACH ASSIGNED TARGETS */}
       {latestCoachPlan && (
-        <section className="bento-tile bento-span-12" style={{ borderColor: 'rgba(16, 185, 129, 0.45)' }}>
+        <section className="bento-tile bento-span-12" style={{ borderColor: 'rgba(255, 224, 102, 0.45)' }}>
           <div className="card-title">
             <span className="card-title-inline">
               <Target size={17} color="var(--emerald)" />
               <span>{t.food.coachTargetTitle}</span>
             </span>
             <span className={`badge ${isCoachTargetSynced ? 'ok' : 'info'} tabular-nums`}>
-              {latestCoachPlan.targetKcal} kcal • {latestCoachPlan.targetProtein}P /{' '}
-              {latestCoachPlan.targetCarbs}C / {latestCoachPlan.targetFat}F
+              <bdi dir="ltr">
+                {latestCoachPlan.targetKcal} kcal • {latestCoachPlan.targetProtein}P /{' '}
+                {latestCoachPlan.targetCarbs}C / {latestCoachPlan.targetFat}F
+              </bdi>
             </span>
           </div>
           {latestCoachPlan.notes && (
@@ -426,7 +428,7 @@ export function FoodPage() {
             current={Math.round(totals.cal)}
             target={eff.macros.kcal}
             unit="kcal"
-            color="var(--primary)"
+            color="var(--text)"
           />
           <MacroBar
             label={t.food.protein}
@@ -440,7 +442,7 @@ export function FoodPage() {
             current={Math.round(totals.c)}
             target={eff.macros.carbs}
             unit="g"
-            color="var(--cyan)"
+            color="var(--pink-soft)"
           />
           <MacroBar
             label={t.food.fat}
@@ -759,7 +761,7 @@ export function FoodPage() {
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"
-                      style={{ minWidth: 38, minHeight: 38 }}
+                      style={{ minWidth: 44 }}
                       onClick={() => deleteMeal(m.id)}
                       aria-label={t.common.delete}
                     >

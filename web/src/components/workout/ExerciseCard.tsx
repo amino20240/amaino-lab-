@@ -305,12 +305,14 @@ export function ExerciseCard({
                   {t.plan.setCol} {setIdx + 1}
                 </span>
                 {entry.isPr && <Trophy size={12} color="var(--amber)" />}
-                {entry.completed && <Check size={13} color="#34d399" />}
+                {entry.completed && <Check size={13} color="var(--emerald)" />}
                 {entry.skipped && <SkipForward size={12} color="var(--muted)" />}
               </div>
 
               <div className="tabular-nums" style={{ fontSize: 14, fontWeight: 800 }}>
-                {entry.weight || '0'} kg × {entry.reps || '0'}
+                <bdi dir="ltr">
+                  {entry.weight || '0'} kg × {entry.reps || '0'}
+                </bdi>
               </div>
             </div>
           );
@@ -322,7 +324,7 @@ export function ExerciseCard({
         <div className="ex-active-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span className="badge tabular-nums">
-              {t.plan.activeSetLbl}: {safeSetIdx + 1} / {totalSets}
+              {t.plan.activeSetLbl}: <bdi dir="ltr">{safeSetIdx + 1} / {totalSets}</bdi>
             </span>
             {activeData.entry.isPr && (
               <span className="badge warn">
@@ -342,7 +344,6 @@ export function ExerciseCard({
             <button
               type="button"
               className="chip tabular-nums"
-              style={{ minHeight: 34 }}
               onClick={() => {
                 updateSetEntry(activeData.key, {
                   weight: String(activeData.prevWeight),
@@ -352,7 +353,7 @@ export function ExerciseCard({
             >
               <RotateCcw size={13} />
               <span>
-                {t.plan.fillPrevBtn}: {prevLabel}
+                {t.plan.fillPrevBtn}: <bdi dir="ltr">{prevLabel}</bdi>
               </span>
             </button>
           )}

@@ -34,7 +34,7 @@ export function PwaInstallBanner({
           className="card"
           style={{
             borderColor: 'var(--amber)',
-            background: 'rgba(245,158,11,0.1)',
+            background: 'rgba(255, 184, 107, 0.12)',
             display: 'flex',
             alignItems: 'center',
             gap: 10,

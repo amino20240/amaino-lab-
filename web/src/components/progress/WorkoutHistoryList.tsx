@@ -93,7 +93,9 @@ export function WorkoutHistoryList() {
                         <div className="chip-row" style={{ marginTop: 3 }}>
                           {ex.sets.map((st) => (
                             <span key={st.setNumber} className="badge tabular-nums">
-                              #{st.setNumber}: {st.weightKg}kg × {st.reps}
+                              <bdi dir="ltr">
+                                #{st.setNumber}: {st.weightKg}kg × {st.reps}
+                              </bdi>
                             </span>
                           ))}
                         </div>

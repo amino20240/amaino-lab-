@@ -141,8 +141,8 @@ export function ExerciseDetailModal({
         className="stat-box"
         style={{
           marginBottom: 12,
-          borderColor: 'rgba(245, 158, 11, 0.35)',
-          background: 'rgba(245, 158, 11, 0.08)',
+          borderColor: 'rgba(255, 184, 107, 0.38)',
+          background: 'rgba(255, 184, 107, 0.1)',
         }}
       >
         <div

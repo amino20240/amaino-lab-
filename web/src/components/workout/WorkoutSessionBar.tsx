@@ -70,25 +70,25 @@ export function WorkoutSessionBar({
         <div className="stat-box" style={{ padding: 10 }}>
           <div className="stat-label">{t.plan.elapsedLbl}</div>
           <div className="stat-val tabular-nums" style={{ fontSize: 17, color: 'var(--cyan)' }}>
-            {formatDuration(elapsedSec)}
+            <bdi dir="ltr">{formatDuration(elapsedSec)}</bdi>
           </div>
         </div>
         <div className="stat-box" style={{ padding: 10 }}>
           <div className="stat-label">{t.plan.setsDoneLbl}</div>
           <div className="stat-val tabular-nums" style={{ fontSize: 17 }}>
-            {completedSets} / {totalSets}
+            <bdi dir="ltr">{completedSets} / {totalSets}</bdi>
           </div>
         </div>
         <div className="stat-box" style={{ padding: 10 }}>
           <div className="stat-label">{t.plan.volumeLbl}</div>
           <div className="stat-val tabular-nums" style={{ fontSize: 17 }}>
-            {Math.round(liveVolumeKg)} kg
+            <bdi dir="ltr">{Math.round(liveVolumeKg)} kg</bdi>
           </div>
         </div>
       </div>
 
       <div className="progress-track" style={{ marginBottom: 10 }}>
-        <div className="progress-fill" style={{ width: `${progressPct}%`, background: 'var(--emerald)' }} />
+        <div className="progress-fill" style={{ width: `${progressPct}%` }} />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -99,10 +99,9 @@ export function WorkoutSessionBar({
             key={sec}
             type="button"
             className={`chip tabular-nums ${defaultRestSec === sec ? 'active' : ''}`}
-            style={{ minHeight: 30, padding: '3px 10px', fontSize: 11 }}
             onClick={() => onChangeDefaultRest(sec)}
           >
-            {sec}s
+            <bdi dir="ltr">{sec}s</bdi>
           </button>
         ))}
       </div>

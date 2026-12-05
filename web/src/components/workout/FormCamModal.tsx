@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw, RotateCcw, Video, VideoOff, Volume2, VolumeX } from 'lucide-react';
+import { RefreshCw, RotateCcw, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import { detectPoseFrame, loadPoseLandmarker } from '@/services/poseService';
@@ -217,8 +217,13 @@ export function FormCamModal({ open, initialExercise = 'squat', onClose }: FormC
           ? pick(analysis.feedbackAr, analysis.feedbackEn)
           : t.plan.formCamHint;
 
-  const feedbackClass =
-    analysis && analysis.detected ? `pose-feedback ${analysis.severity}` : 'pose-feedback';
+  const isErrorFeedback =
+    modelState === 'error' || (Boolean(analysis?.detected) && analysis?.severity === 'error');
+  const feedbackClass = isErrorFeedback
+    ? 'pose-feedback error'
+    : analysis && analysis.detected
+      ? `pose-feedback ${analysis.severity}`
+      : 'pose-feedback';
 
   return (
     <Modal open={open} title={`📷 ${t.plan.formCamTitle}`} onClose={onClose}>
@@ -268,7 +273,10 @@ export function FormCamModal({ open, initialExercise = 'squat', onClose }: FormC
         )}
       </div>
 
-      <div className={feedbackClass}>{feedbackText}</div>
+      <div className={feedbackClass} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        {isErrorFeedback && <X size={16} aria-hidden="true" style={{ flexShrink: 0 }} />}
+        <span>{feedbackText}</span>
+      </div>
 
       {analysis?.detected && (
         <div className="grid-3" style={{ marginTop: 10 }}>

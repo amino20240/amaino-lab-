@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { ProfileModal } from '@/components/common/ProfileModal';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { SettingsSheetModal } from '@/components/layout/SettingsSheetModal';
 import { Toast } from '@/components/layout/Toast';
 import { TopBar } from '@/components/layout/TopBar';
 import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard';
@@ -22,6 +23,11 @@ import { showPwaNotification } from '@/services/pwaService';
 import { useAppStore } from '@/stores/useAppStore';
 import type { TabId } from '@/types';
 import { playBeep } from '@/utils/audio';
+import {
+  calculateMuscleRecovery,
+  calculateReadinessScore,
+  todayISO,
+} from '@/utils/calculations';
 
 const VALID_TABS: TabId[] = ['home', 'plan', 'food', 'coach', 'progress', 'portal'];
 
@@ -39,9 +45,26 @@ export function App() {
   const tickRestTimer = useAppStore((s) => s.tickRestTimer);
   const showToast = useAppStore((s) => s.showToast);
 
+  const workouts = useAppStore((s) => s.workouts);
+  const waterDate = useAppStore((s) => s.profile.waterDate);
+  const waterCups = useAppStore((s) => s.profile.waterCups);
+
   const [profileOpen, setProfileOpen] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const prevRestStatusRef = useRef(restStatus);
+
+  const recovery = calculateMuscleRecovery(workouts);
+  const streak = new Set(workouts.map((w) => w.dateISO)).size;
+  const todayWater = waterDate === todayISO() ? waterCups : 0;
+  const readiness = calculateReadinessScore(recovery, streak, todayWater);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--glow',
+      readiness >= 75 ? '#FFE066' : '#F72585'
+    );
+  }, [readiness]);
 
   useEffect(() => {
     if (restStatus !== 'running') return undefined;
@@ -109,10 +132,7 @@ export function App() {
     <>
       <Toast />
       <div className="app-shell">
-        <TopBar
-          onOpenProfile={() => setProfileOpen(true)}
-          onOpenReminders={() => setRemindersOpen(true)}
-        />
+        <TopBar onOpenSettings={() => setSettingsOpen(true)} />
         <PwaInstallBanner
           canInstall={pwa.canInstall}
           isInstalled={pwa.isInstalled}
@@ -136,6 +156,12 @@ export function App() {
         </main>
       </div>
       <BottomNav />
+      <SettingsSheetModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onOpenProfile={() => setProfileOpen(true)}
+        onOpenReminders={() => setRemindersOpen(true)}
+      />
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
       <RemindersModal
         open={remindersOpen}

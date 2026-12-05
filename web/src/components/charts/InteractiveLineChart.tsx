@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '@/hooks/useI18n';
 
 export interface ChartPoint {
   label: string;
@@ -15,11 +16,12 @@ interface InteractiveLineChartProps {
 
 export function InteractiveLineChart({
   points,
-  color = '#06B6D4',
+  color = 'var(--primary-bright)',
   unit = '',
   targetValue,
   emptyMessage,
 }: InteractiveLineChartProps) {
+  const { isAr } = useI18n();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   if (points.length < 2) {
@@ -37,15 +39,16 @@ export function InteractiveLineChart({
 
   const w = 360;
   const h = 145;
-  const leftPad = 36;
-  const rightPad = 14;
+  const leftPad = isAr ? 16 : 38;
+  const rightPad = isAr ? 38 : 16;
   const topPad = 14;
   const bottomPad = 24;
   const plotW = w - leftPad - rightPad;
   const plotH = h - topPad - bottomPad;
 
   const coords = points.map((p, i) => {
-    const x = leftPad + (i / (points.length - 1)) * plotW;
+    const frac = i / (points.length - 1);
+    const x = isAr ? w - rightPad - frac * plotW : leftPad + frac * plotW;
     const y = topPad + plotH - ((p.value - min) / span) * plotH;
     return { x, y, ...p };
   });
@@ -62,8 +65,10 @@ export function InteractiveLineChart({
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
         <span className="muted">{active.label}</span>
-        <strong style={{ color }}>
-          {active.value} {unit}
+        <strong className="tabular-nums" style={{ color }}>
+          <bdi dir="ltr">
+            {active.value} {unit}
+          </bdi>
         </strong>
       </div>
       <svg
@@ -71,7 +76,7 @@ export function InteractiveLineChart({
         style={{
           width: '100%',
           height: 155,
-          background: 'var(--bg)',
+          background: 'var(--inner-bg)',
           borderRadius: 12,
           border: '1px solid var(--outline)',
         }}
@@ -81,8 +86,21 @@ export function InteractiveLineChart({
           const labelVal = Math.round(max - span * frac);
           return (
             <g key={idx}>
-              <line x1={leftPad} y1={y} x2={w - rightPad} y2={y} stroke="rgba(143,151,200,0.16)" strokeWidth="1" />
-              <text x={4} y={y + 3} fill="#8F97C8" fontSize="9">
+              <line
+                x1={leftPad}
+                y1={y}
+                x2={w - rightPad}
+                y2={y}
+                stroke="var(--outline)"
+                strokeWidth="1"
+              />
+              <text
+                x={isAr ? w - 4 : 4}
+                y={y + 3}
+                textAnchor={isAr ? 'end' : 'start'}
+                fill="var(--muted)"
+                fontSize="9"
+              >
                 {labelVal}
               </text>
             </g>
@@ -95,13 +113,13 @@ export function InteractiveLineChart({
             y1={targetY}
             x2={w - rightPad}
             y2={targetY}
-            stroke="#F59E0B"
+            stroke="var(--amber)"
             strokeDasharray="4 4"
             strokeWidth="1.5"
           />
         )}
 
-        <polygon points={areaPoints} fill={color} opacity="0.14" />
+        <polygon points={areaPoints} fill={color} opacity="0.16" />
         <polyline fill="none" stroke={color} strokeWidth="2.8" strokeLinejoin="round" points={linePoints} />
 
         {coords.map((c, idx) => (
@@ -116,10 +134,22 @@ export function InteractiveLineChart({
           </g>
         ))}
 
-        <text x={leftPad} y={h - 6} fill="#8F97C8" fontSize="9">
+        <text
+          x={isAr ? w - rightPad : leftPad}
+          y={h - 6}
+          textAnchor={isAr ? 'end' : 'start'}
+          fill="var(--muted)"
+          fontSize="9"
+        >
           {coords[0].label}
         </text>
-        <text x={w - rightPad} y={h - 6} textAnchor="end" fill="#8F97C8" fontSize="9">
+        <text
+          x={isAr ? leftPad : w - rightPad}
+          y={h - 6}
+          textAnchor={isAr ? 'start' : 'end'}
+          fill="var(--muted)"
+          fontSize="9"
+        >
           {coords[coords.length - 1].label}
         </text>
       </svg>

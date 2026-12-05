@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Dumbbell, Flame, RefreshCw, Scale, Scissors, Send, Trash2, Zap } from 'lucide-react';
+import { Dumbbell, Flame, RefreshCw, Scale, Scissors, Send, Trash2, X, Zap } from 'lucide-react';
 import { SPLITS } from '@/data/splits';
 import { useI18n } from '@/hooks/useI18n';
 import { useAppStore } from '@/stores/useAppStore';
@@ -158,12 +158,12 @@ export function ClientDetailPanel({ client, messages }: ClientDetailPanelProps) 
         style={{
           width: '100%',
           height: 120,
-          background: 'var(--bg)',
+          background: 'var(--inner-bg)',
           borderRadius: 12,
           border: '1px solid var(--outline)',
         }}
       >
-        <polyline fill="none" stroke="#2f6bff" strokeWidth="3" points={pts} />
+        <polyline fill="none" stroke="var(--primary-bright)" strokeWidth="3" points={pts} />
       </svg>
     );
   };
@@ -244,7 +244,8 @@ export function ClientDetailPanel({ client, messages }: ClientDetailPanelProps) 
               <div className="stat-label">{t.trainer.foodTodayLbl}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                 <span className={`badge ${client.mealsLoggedToday ? 'ok' : 'err'}`}>
-                  {client.mealsLoggedToday ? t.trainer.done : t.trainer.pending}
+                  {!client.mealsLoggedToday && <X size={11} aria-hidden="true" />}
+                  <span>{client.mealsLoggedToday ? t.trainer.done : t.trainer.pending}</span>
                 </span>
                 <button
                   type="button"
@@ -262,8 +263,8 @@ export function ClientDetailPanel({ client, messages }: ClientDetailPanelProps) 
           <div className="stat-box" style={{ marginBottom: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
               <span>{t.trainer.kcalTodayLbl}</span>
-              <strong>
-                {client.todayKcalLogged} / {client.targetKcal} kcal ({kcalPct}%)
+              <strong className="tabular-nums">
+                <bdi dir="ltr">{client.todayKcalLogged} / {client.targetKcal} kcal</bdi> ({kcalPct}%)
               </strong>
             </div>
             <div className="progress-track">

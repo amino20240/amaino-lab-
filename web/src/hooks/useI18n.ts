@@ -18,6 +18,10 @@ export function useI18n(): {
 
   useEffect(() => {
     document.body.classList.toggle('light', !darkTheme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', darkTheme ? '#1A0A14' : '#FFF1E8');
+    }
   }, [darkTheme]);
 
   return {

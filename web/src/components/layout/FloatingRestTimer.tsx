@@ -40,7 +40,7 @@ export function FloatingRestTimer() {
       <div className="floating-rest-row">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {isDone ? (
-            <CheckCircle2 size={20} color="#34d399" />
+            <CheckCircle2 size={20} color="var(--emerald)" />
           ) : (
             <Timer size={20} color={isPaused ? 'var(--amber)' : 'var(--primary-bright)'} />
           )}
@@ -53,7 +53,7 @@ export function FloatingRestTimer() {
                 className="floating-rest-time tabular-nums"
                 style={{ color: isPaused ? 'var(--amber)' : 'var(--text)' }}
               >
-                {formatRestDuration(restSecondsLeft)}
+                <bdi dir="ltr">{formatRestDuration(restSecondsLeft)}</bdi>
               </div>
             )}
           </div>

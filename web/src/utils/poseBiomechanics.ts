@@ -460,12 +460,12 @@ export function drawPoseSkeleton(
 
   const lineColor =
     severity === 'error'
-      ? '#EF4444'
+      ? '#FF5C7A'
       : severity === 'warn'
-        ? '#F59E0B'
+        ? '#FFB86B'
         : severity === 'good'
-          ? '#10B981'
-          : '#06B6D4';
+          ? '#FFE066'
+          : '#8EE7FF';
 
   const px = (lm: NormalizedLandmark) => (mirrored ? (1 - lm.x) * width : lm.x * width);
   const py = (lm: NormalizedLandmark) => lm.y * height;
@@ -495,7 +495,7 @@ export function drawPoseSkeleton(
 
     ctx.beginPath();
     ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#0B1020';
+    ctx.fillStyle = '#12060E';
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = lineColor;

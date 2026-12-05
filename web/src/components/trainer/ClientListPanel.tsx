@@ -8,6 +8,7 @@ import {
   UserPlus,
   Users,
   Utensils,
+  X,
 } from 'lucide-react';
 import { SPLITS } from '@/data/splits';
 import { useI18n } from '@/hooks/useI18n';
@@ -69,7 +70,14 @@ export function ClientListPanel({
   const statusBadge = (c: CoachClient) => {
     if (c.status === 'active') return <span className="badge ok">{t.trainer.filterActive}</span>;
     if (c.status === 'needs_attention') return <span className="badge warn">{t.trainer.filterAttention}</span>;
-    if (c.status === 'at_risk') return <span className="badge err">{t.trainer.filterAtRisk}</span>;
+    if (c.status === 'at_risk') {
+      return (
+        <span className="badge err">
+          <X size={11} aria-hidden="true" />
+          <span>{t.trainer.filterAtRisk}</span>
+        </span>
+      );
+    }
     return <span className="badge">{t.trainer.statusPaused}</span>;
   };
 
@@ -271,7 +279,7 @@ export function ClientListPanel({
             {t.trainer.prevPage}
           </button>
           <span className="muted tabular-nums">
-            {t.trainer.pageLbl} {safePage} / {totalPages}
+            {t.trainer.pageLbl} <bdi dir="ltr">{safePage} / {totalPages}</bdi>
           </span>
           <button
             type="button"

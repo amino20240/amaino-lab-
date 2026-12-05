@@ -313,7 +313,7 @@ export function OnboardingWizard() {
               <div className="bento-stats-4" style={{ gap: 8 }}>
                 <div className="stat-box" style={{ padding: 9 }}>
                   <div className="stat-label">{t.home.dailyTarget}</div>
-                  <div className="stat-val tabular-nums" style={{ fontSize: 17, color: 'var(--primary-bright)' }}>
+                  <div className="stat-val tabular-nums" style={{ fontSize: 17, color: 'var(--text)' }}>
                     {liveMacros.kcal}
                   </div>
                 </div>
@@ -325,7 +325,7 @@ export function OnboardingWizard() {
                 </div>
                 <div className="stat-box" style={{ padding: 9 }}>
                   <div className="stat-label">{t.home.carbsShort}</div>
-                  <div className="stat-val tabular-nums" style={{ fontSize: 17, color: 'var(--cyan)' }}>
+                  <div className="stat-val tabular-nums" style={{ fontSize: 17, color: 'var(--pink-soft)' }}>
                     {liveMacros.carbs}g
                   </div>
                 </div>
