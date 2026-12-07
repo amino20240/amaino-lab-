@@ -7,20 +7,15 @@
   <title>Amaino Lab — Automated Performance OS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    @property --glow {
-      syntax: '<color>';
-      inherits: true;
-      initial-value: #FFE066;
-    }
     :root {
       --bg: #1A0A14;
-      --surface: rgba(255, 255, 255, 0.09);
-      --surface-var: rgba(255, 255, 255, 0.08);
-      --outline: rgba(255, 255, 255, 0.16);
+      --surface: #26121F;
+      --surface-var: #311829;
+      --outline: rgba(255, 226, 238, 0.16);
       --text: #FFF7F2;
-      --muted: rgba(255, 255, 255, 0.7);
+      --muted: #DEC7D3;
       --primary: #F72585;
       --primary-bright: #FF6B35;
       --violet: #7209B7;
@@ -30,141 +25,146 @@
       --coral: #FF5C7A;
       --pink-soft: #FF8FAB;
       --on-light: #5A0F2E;
-      --inner-bg: #12060E;
+      --inner-bg: #140810;
       --glow: #FFE066;
       --grad-hot: linear-gradient(135deg, #FF6B35, #F72585);
-      --glass-blur: 16px;
-      --radius: 20px;
+      --bottom-nav-h: 68px;
+      --radius: 18px;
     }
     body.light {
       --bg: #FFF1E8;
-      --surface: rgba(255, 255, 255, 0.72);
-      --surface-var: rgba(255, 255, 255, 0.6);
-      --outline: rgba(90, 15, 46, 0.14);
+      --surface: #FFF9F5;
+      --surface-var: #FDECE2;
+      --outline: rgba(90, 15, 46, 0.16);
       --text: #2A0F1E;
-      --muted: #7A5668;
-      --primary: #E0187A;
-      --primary-bright: #F2570F;
-      --violet: #7209B7;
-      --cyan: #0E8FB5;
-      --emerald: #B88700;
-      --amber: #D97706;
-      --coral: #D6264A;
-      --pink-soft: #D6336C;
+      --muted: #5C394A;
+      --primary: #D91472;
+      --primary-bright: #D9480F;
+      --violet: #6708A6;
+      --cyan: #0A7B9C;
+      --emerald: #966D00;
+      --amber: #B45309;
+      --coral: #C81E42;
+      --pink-soft: #C2255C;
       --on-light: #5A0F2E;
-      --inner-bg: rgba(255, 255, 255, 0.68);
-      --grad-hot: linear-gradient(135deg, #F2570F, #E0187A);
+      --inner-bg: #FFF4ED;
+      --grad-hot: linear-gradient(135deg, #E8590C, #D91472);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { background: var(--bg); }
+    html { background: var(--bg); overflow-x: hidden; }
     html, body {
       margin: 0; padding: 0; color: var(--text);
-      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-size: 14px; font-weight: 400; line-height: 1.7;
+      min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
     }
     body { background: transparent; position: relative; }
     body::before {
       content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(420px 380px at 95% 0%, var(--glow), transparent 70%),
-        radial-gradient(380px 380px at 0% 40%, #F72585, transparent 70%),
-        radial-gradient(420px 380px at 85% 100%, #7209B7, transparent 70%),
-        #1A0A14;
-      transition: --glow 600ms ease, background 600ms ease;
+        radial-gradient(520px 420px at 90% 0%, rgba(255, 107, 53, 0.08), transparent 72%),
+        radial-gradient(480px 420px at 10% 85%, rgba(114, 9, 183, 0.1), transparent 72%),
+        var(--bg);
     }
     body.light::before {
       background:
-        radial-gradient(420px 380px at 95% 0%, rgba(255, 184, 140, 0.6), transparent 70%),
-        radial-gradient(380px 380px at 0% 40%, rgba(255, 158, 187, 0.6), transparent 70%),
-        radial-gradient(420px 380px at 85% 100%, rgba(201, 167, 255, 0.6), transparent 70%),
-        #FFF1E8;
+        radial-gradient(520px 420px at 90% 0%, rgba(255, 184, 140, 0.22), transparent 72%),
+        radial-gradient(480px 420px at 10% 85%, rgba(247, 37, 133, 0.07), transparent 72%),
+        var(--bg);
     }
+    h1, h2, h3, h4, .page-title, .card-title, .brand-title, .onboarding-heading {
+      font-family: 'Cairo', 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+      font-weight: 700; line-height: 1.4; letter-spacing: 0;
+    }
+    .page-title { font-size: 22px; font-weight: 700; line-height: 1.4; margin: 0 0 12px 0; }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--pink-soft); outline-offset: 2px; }
-    .tabular-nums, .stat-val, .kpi-big-num, .hero-kpi-val, .timer-digits, input[type='number'] { font-variant-numeric: tabular-nums; }
+    .tabular-nums, .stat-val, .kpi-big-num, .hero-kpi-val, .timer-digits, input[type='number'] {
+      font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
     [dir='rtl'] .rtl-flip-icon { transform: scaleX(-1); }
-    .app-shell { max-width: 1020px; margin: 0 auto; padding: 12px 14px 148px 14px; }
+    .app-shell {
+      max-width: 1020px; margin: 0 auto;
+      padding: 12px 14px calc(132px + env(safe-area-inset-bottom, 0px)) 14px;
+    }
 
-    /* Single-Row 52px Glass TopBar */
+    /* Single-Row Clean Sticky TopBar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      min-height: 52px; padding: 6px 12px;
-      background: var(--surface); border: 1px solid var(--outline); border-radius: 18px;
-      margin-bottom: 14px; position: sticky; top: 10px; z-index: 35;
-      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5);
+      min-height: 54px; padding: 6px 12px;
+      background: var(--surface); border: 1px solid var(--outline); border-radius: 16px;
+      margin-bottom: 14px; position: sticky; top: 8px; z-index: 35;
     }
-    body.light .topbar { box-shadow: 0 12px 32px rgba(90, 15, 46, 0.12); }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 36px; height: 36px; border-radius: 11px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: var(--grad-hot);
       display: grid; place-items: center; font-weight: 800; color: #FFFFFF; font-size: 16px; flex-shrink: 0;
     }
     .brand-title {
-      font-weight: 800; font-size: 15px; letter-spacing: -0.01em;
+      font-weight: 700; font-size: 16px; letter-spacing: 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
     .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .topbar-account-btn {
       position: relative; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
-      border-radius: 14px; background: var(--surface-var); border: 1px solid var(--outline);
+      border-radius: 12px; background: var(--surface-var); border: 1px solid var(--outline);
       color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
-      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      transition: border-color 160ms ease;
     }
     .topbar-account-btn:hover { border-color: var(--pink-soft); }
-    .topbar-account-btn:active { transform: scale(0.97); box-shadow: 0 0 14px rgba(247, 37, 133, 0.32); }
     .sync-dot {
       position: absolute; top: 6px; inset-inline-end: 6px; width: 9px; height: 9px; border-radius: 999px;
-      border: 1.5px solid #1A0A14; display: grid; place-items: center; font-size: 8px; line-height: 1; font-weight: 800; color: #FFFFFF;
+      border: 1.5px solid var(--surface);
     }
-    body.light .sync-dot { border-color: #FFF1E8; }
     .sync-dot.ok { background: #FFE066; }
+    body.light .sync-dot.ok { background: #16A34A; }
     .sync-dot.warn { background: var(--amber); }
-    .sync-dot.err { background: var(--coral); width: 13px; height: 13px; top: 4px; inset-inline-end: 4px; }
+    .sync-dot.err { background: var(--coral); }
     .sync-dot.local { background: var(--muted); }
     .icon-btn {
       background: var(--surface-var); border: 1px solid var(--outline); color: var(--text);
       border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: border-color 160ms ease, background 160ms ease;
     }
     .icon-btn:hover { border-color: var(--pink-soft); }
-    .icon-btn:active { transform: scale(0.97); box-shadow: 0 0 14px rgba(247, 37, 133, 0.32); }
 
-    /* Settings Sheet Controls */
+    /* Settings & Segmented Controls (Text-only, <=3 options) */
     .settings-sheet-grid { display: grid; gap: 12px; }
     .settings-account-card { display: grid; gap: 10px; }
     .settings-account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .settings-control-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .segmented-control {
-      display: inline-flex; padding: 3px; border-radius: 999px;
+      display: flex; width: 100%; max-width: 100%; padding: 4px; border-radius: 14px;
       background: var(--inner-bg); border: 1px solid var(--outline); gap: 4px;
     }
+    .segmented-control.compact { width: auto; }
     .segmented-btn {
-      min-height: 38px; padding: 6px 14px; border-radius: 999px; border: none;
-      background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+      flex: 1 1 0; min-width: 0; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: none;
+      background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
       transition: background 160ms ease, color 160ms ease;
     }
-    .segmented-btn.active { background: var(--grad-hot); color: #FFFFFF; }
+    .segmented-btn.active { background: var(--grad-hot); color: #FFFFFF; font-weight: 700; }
 
-    /* Translucent Content Cards (NO backdrop-filter, NO shadows) */
+    /* Calm Solid/Tinted Content Cards (NO blur, soft 1px borders) */
     .card, .bento-tile {
       background: var(--surface); border: 1px solid var(--outline);
-      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px; min-width: 0;
     }
-    .bento-tile { margin-bottom: 0; padding: 18px; }
+    .bento-tile { margin-bottom: 0; padding: 16px; }
     .home-bento-grid {
-      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
     }
     .bento-hero {
       grid-column: span 12;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--outline);
-      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+      background: var(--surface-var);
+      border-color: rgba(255, 107, 53, 0.34);
     }
-    body.light .bento-hero { background: rgba(255, 255, 255, 0.7); }
+    body.light .bento-hero { background: #FFFFFF; border-color: rgba(217, 72, 15, 0.25); }
     .bento-medium { grid-column: span 6; }
     .bento-small { grid-column: span 4; }
     .bento-span-6 { grid-column: span 6; }
@@ -177,85 +177,84 @@
       .bento-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .hero-start-btn {
-      width: 100%; min-height: 54px; border-radius: 16px; border: none; cursor: pointer;
+      width: 100%; min-height: 52px; border-radius: 14px; border: none; cursor: pointer;
       background: #FFFFFF; color: var(--on-light); font-weight: 800; font-size: 15px;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+      transition: filter 160ms ease;
     }
-    body.light .hero-start-btn { border: 1px solid var(--outline); }
-    .hero-start-btn:hover { filter: brightness(0.97); }
-    .hero-start-btn:active { transform: scale(0.97); box-shadow: 0 0 14px rgba(247, 37, 133, 0.32); }
+    body.light .hero-start-btn { background: var(--grad-hot); color: #FFFFFF; }
+    .hero-start-btn:hover { filter: brightness(0.96); }
     .hero-kpi-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10px 0 14px; }
-    .hero-kpi-val, .kpi-big-num { font-size: clamp(28px, 6vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--text); }
-    .quick-actions-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .hero-kpi-val, .kpi-big-num {
+      font-size: clamp(26px, 6vw, 32px); font-weight: 800; letter-spacing: 0; line-height: 1.25; color: var(--text);
+    }
+    .quick-actions-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .card-title {
-      font-size: 15px; font-weight: 800; margin: 0 0 10px 0;
+      font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: 0; margin: 0 0 12px 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .title-inline { display: inline-flex; align-items: center; gap: 7px; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.6; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 560px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .stat-box {
       background: var(--surface-var); border: 1px solid var(--outline);
-      border-radius: 14px; padding: 12px;
+      border-radius: 14px; padding: 12px; min-width: 0;
     }
-    .stat-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; font-weight: 600; }
-    .stat-val { font-size: 20px; font-weight: 800; margin-top: 3px; }
+    .stat-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; font-weight: 500; }
+    .stat-val { font-size: 19px; font-weight: 700; margin-top: 3px; }
     .btn {
       background: var(--grad-hot); color: #FFFFFF;
-      border: none; border-radius: 13px; padding: 9px 14px; font-weight: 700; font-size: 13px;
+      border: none; border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 14px;
       cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+      transition: filter 160ms ease;
     }
     .btn:hover:not(:disabled) { filter: brightness(1.06); }
-    .btn:active:not(:disabled) { transform: scale(0.97); box-shadow: 0 0 14px rgba(247, 37, 133, 0.34); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .bento-hero .btn:not(.btn-secondary):not(.btn-danger):not(.btn-emerald) {
       background: #FFFFFF; color: var(--on-light);
     }
     body.light .bento-hero .btn:not(.btn-secondary):not(.btn-danger):not(.btn-emerald) {
-      background: #FFFFFF; color: var(--on-light); border: 1px solid var(--outline);
+      background: var(--grad-hot); color: #FFFFFF;
     }
     .btn-secondary { background: var(--surface-var); color: var(--text); border: 1px solid var(--outline); }
     .btn-secondary:hover:not(:disabled) { border-color: var(--pink-soft); filter: none; }
     .btn-emerald { background: #FFE066; color: var(--on-light); border: 1px solid rgba(255, 224, 102, 0.55); }
-    body.light .btn-emerald { background: #FFE066; color: var(--on-light); border: 1px solid rgba(184, 135, 0, 0.35); }
+    body.light .btn-emerald { background: #FFE066; color: var(--on-light); border: 1px solid rgba(150, 109, 0, 0.35); }
     .btn-danger { background: rgba(255, 92, 122, 0.16); color: #FF8FAB; border: 1px solid rgba(255, 92, 122, 0.42); }
-    body.light .btn-danger { background: rgba(214, 38, 74, 0.12); color: #B41738; border: 1px solid rgba(214, 38, 74, 0.35); }
-    .btn-sm { min-height: 44px; padding: 7px 12px; font-size: 12px; border-radius: 11px; }
-    .btn-finish-workout { width: 100%; min-height: 58px; font-size: 16px; border-radius: 16px; margin-top: 8px; }
+    body.light .btn-danger { background: rgba(200, 30, 66, 0.1); color: #A61534; border: 1px solid rgba(200, 30, 66, 0.35); }
+    .btn-sm { min-height: 44px; padding: 7px 12px; font-size: 13px; border-radius: 11px; }
+    .btn-finish-workout { width: 100%; min-height: 54px; font-size: 16px; border-radius: 14px; margin-top: 8px; }
     .input, select.input, textarea.input {
-      width: 100%; background: var(--surface-var); border: 1px solid var(--outline);
-      border-radius: 12px; padding: 9px 12px; font-size: 13px; outline: none; min-height: 44px;
+      width: 100%; background: var(--inner-bg); border: 1px solid var(--outline);
+      border-radius: 12px; padding: 9px 12px; font-size: 14px; outline: none; min-height: 44px;
       transition: border-color 160ms ease;
     }
     .input:focus { border-color: var(--pink-soft); }
-    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
     .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin: 6px 0; }
     .chip {
       background: var(--surface-var); border: 1px solid var(--outline); color: var(--text);
-      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
       cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 5px;
-      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      transition: border-color 160ms ease, background 160ms ease;
     }
-    .chip:active { transform: scale(0.97); box-shadow: 0 0 12px rgba(247, 37, 133, 0.28); }
     .chip.active { background: var(--grad-hot); border-color: transparent; color: #FFFFFF; }
     .badge {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
-      border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(247, 37, 133, 0.16); color: #FF8FAB; border: 1px solid rgba(255, 143, 171, 0.35);
+      border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.3;
+      background: rgba(247, 37, 133, 0.14); color: #FFB3C6; border: 1px solid rgba(255, 143, 171, 0.35);
     }
-    body.light .badge { background: rgba(224, 24, 122, 0.1); color: #9D1055; border-color: rgba(224, 24, 122, 0.25); }
+    body.light .badge { background: rgba(217, 20, 114, 0.1); color: #8F0E4C; border-color: rgba(217, 20, 114, 0.25); }
     .badge.ok { background: rgba(255, 224, 102, 0.16); color: #FFE066; border-color: rgba(255, 224, 102, 0.38); }
-    body.light .badge.ok { background: rgba(255, 224, 102, 0.32); color: #7A5400; border-color: rgba(184, 135, 0, 0.36); }
-    .badge.warn { background: rgba(255, 184, 107, 0.16); color: #FFB86B; border-color: rgba(255, 184, 107, 0.38); }
-    body.light .badge.warn { background: rgba(217, 119, 6, 0.12); color: #92400E; border-color: rgba(217, 119, 6, 0.32); }
-    .badge.info { background: rgba(142, 231, 255, 0.16); color: #8EE7FF; border-color: rgba(142, 231, 255, 0.36); }
-    body.light .badge.info { background: rgba(14, 143, 181, 0.12); color: #096885; border-color: rgba(14, 143, 181, 0.3); }
-    .badge.err { background: rgba(255, 92, 122, 0.18); color: #FF8FAB; border-color: rgba(255, 92, 122, 0.44); }
-    body.light .badge.err { background: rgba(214, 38, 74, 0.12); color: #B41738; border-color: rgba(214, 38, 74, 0.36); }
+    body.light .badge.ok { background: rgba(255, 224, 102, 0.34); color: #6B4A00; border-color: rgba(150, 109, 0, 0.36); }
+    .badge.warn { background: rgba(255, 184, 107, 0.16); color: #FFC78A; border-color: rgba(255, 184, 107, 0.38); }
+    body.light .badge.warn { background: rgba(180, 83, 9, 0.12); color: #7C3405; border-color: rgba(180, 83, 9, 0.32); }
+    .badge.info { background: rgba(142, 231, 255, 0.15); color: #A6EEFF; border-color: rgba(142, 231, 255, 0.36); }
+    body.light .badge.info { background: rgba(10, 123, 156, 0.12); color: #075971; border-color: rgba(10, 123, 156, 0.3); }
+    .badge.err { background: rgba(255, 92, 122, 0.18); color: #FFB3C6; border-color: rgba(255, 92, 122, 0.44); }
+    body.light .badge.err { background: rgba(200, 30, 66, 0.12); color: #9E1432; border-color: rgba(200, 30, 66, 0.36); }
     .progress-track {
       width: 100%; height: 9px; background: var(--inner-bg);
       border-radius: 999px; overflow: hidden; border: 1px solid var(--outline);
@@ -266,111 +265,113 @@
     /* Readiness 28px SVG Ring */
     .readiness-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 7px; border-radius: 999px;
-      background: rgba(255, 224, 102, 0.14); border: 1px solid rgba(255, 224, 102, 0.38);
-      color: var(--text); font-size: 12px; font-weight: 800;
+      background: rgba(255, 224, 102, 0.12); border: 1px solid rgba(255, 224, 102, 0.36);
+      color: var(--text); font-size: 13px; font-weight: 700;
     }
-    body.light .readiness-pill { background: rgba(255, 224, 102, 0.28); border-color: rgba(184, 135, 0, 0.34); color: #5A0F2E; }
+    body.light .readiness-pill { background: rgba(255, 224, 102, 0.28); border-color: rgba(150, 109, 0, 0.34); color: #4A0B25; }
     .readiness-ring-svg { width: 28px; height: 28px; transform: rotate(-90deg); flex-shrink: 0; }
 
-    /* AI Conversational Quick-Log & Modern Food Rows */
+    /* AI Conversational Quick-Log & Food Rows */
     .ai-quicklog-tile {
-      background: linear-gradient(135deg, rgba(255, 107, 53, 0.18), rgba(247, 37, 133, 0.14)), var(--surface);
+      background: var(--surface-var);
       border-color: rgba(255, 107, 53, 0.42);
     }
     .ai-quicklog-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .ai-quicklog-input {
-      flex: 1; min-width: 210px; min-height: 48px; background: var(--inner-bg); border: 1px solid var(--outline);
-      border-radius: 14px; padding: 10px 14px; font-size: 14px; outline: none; transition: border-color 160ms ease;
+      flex: 1; min-width: 190px; min-height: 46px; background: var(--inner-bg); border: 1px solid var(--outline);
+      border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; transition: border-color 160ms ease;
     }
     .ai-quicklog-input:focus { border-color: var(--pink-soft); }
     .food-item-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 11px 12px; background: var(--surface-var); border: 1px solid var(--outline);
-      border-radius: 14px; min-height: 54px; transition: border-color 160ms ease;
+      border-radius: 14px; min-height: 54px;
     }
-    .food-item-row:hover { border-color: var(--pink-soft); }
 
-    /* Floating Capsule Navigation + Separate AI Circle + Live Rest Mini-Player */
-    .floating-dock-wrap {
-      position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-      width: min(calc(100vw - 24px), 600px); z-index: 45; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    /* Fixed Bottom Navigation Bar (5 Trainee items or 4 Coach items, always-visible labels) */
+    .bottom-nav {
+      position: fixed; bottom: 0; inset-inline: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--outline);
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) 6px;
+      display: flex; align-items: stretch; justify-content: space-around; gap: 2px;
     }
-    .floating-dock-wrap > * { pointer-events: auto; }
-    .floating-rest-bar {
-      width: 100%; background: var(--surface); border: 1px solid rgba(255, 107, 53, 0.55);
-      border-radius: 18px; padding: 10px 14px;
-      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5);
+    .bottom-nav-btn {
+      position: relative; flex: 1 1 0; min-width: 0; min-height: 54px; padding: 6px 4px 8px;
+      background: transparent; border: none; color: var(--muted); border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      transition: color 160ms ease, background-color 160ms ease;
     }
-    body.light .floating-rest-bar { box-shadow: 0 12px 32px rgba(90, 15, 46, 0.14); }
-    .floating-nav-row { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .floating-pill {
-      flex: 1; min-width: 0; overflow: hidden;
-      display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px;
-      background: var(--surface); border: 1px solid var(--outline);
-      border-radius: 999px; backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5);
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms ease;
+    .bottom-nav-btn:hover { color: var(--text); }
+    .bottom-nav-label {
+      font-size: 12px; font-weight: 500; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
-    body.light .floating-pill { box-shadow: 0 12px 32px rgba(90, 15, 46, 0.14); }
-    .floating-pill.minimized { padding: 4px 6px; transform: translateY(2px) scale(0.96); }
-    .floating-nav-btn, .pill-nav-btn {
-      flex: 0 1 auto; min-width: 44px; min-height: 46px; padding: 6px 10px;
-      background: transparent; border: none; color: var(--muted); border-radius: 999px; cursor: pointer;
-      display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
-      font-size: 12px; font-weight: 800; white-space: nowrap;
-      transition: color 160ms ease, background 160ms ease, padding 160ms ease;
+    .bottom-nav-btn.active { color: var(--primary-bright); }
+    body.light .bottom-nav-btn.active { color: var(--primary); }
+    .bottom-nav-btn.active .bottom-nav-label { font-weight: 700; }
+    .bottom-nav-btn.active::after {
+      content: ''; position: absolute; bottom: 2px; width: 18px; height: 3px;
+      border-radius: 999px; background: var(--primary-bright);
     }
-    .floating-nav-btn:not(.active) .floating-nav-label,
-    .pill-nav-btn:not(.active) .pill-lbl,
-    .floating-pill.minimized .floating-nav-label,
-    .floating-pill.minimized .pill-lbl { display: none; }
-    .floating-pill.minimized .floating-nav-btn,
-    .floating-pill.minimized .pill-nav-btn { min-height: 44px; padding: 6px 8px; }
-    .floating-nav-btn.active, .pill-nav-btn.active {
-      flex: 1 1 auto; background: #FFFFFF; color: var(--on-light); padding: 8px 14px;
+    body.light .bottom-nav-btn.active::after { background: var(--primary); }
+
+    /* Rest Timer: Pinned Workout Top Mini-Bar & Docked Above Bottom Bar */
+    .workout-rest-minibar {
+      position: sticky; top: 68px; z-index: 30;
+      background: var(--surface-var); border: 1px solid rgba(255, 107, 53, 0.55);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
     }
-    body.light .floating-nav-btn.active, body.light .pill-nav-btn.active {
-      background: #FFFFFF; color: var(--on-light); box-shadow: 0 2px 10px rgba(90, 15, 46, 0.12);
+    .docked-rest-bar {
+      position: fixed; left: 0; right: 0;
+      bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+      z-index: 44; background: var(--surface-var); border-top: 1px solid rgba(255, 107, 53, 0.5);
+      padding: 8px 14px 10px;
     }
-    .floating-ai-btn {
-      width: 52px; height: 52px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25);
-      background: var(--grad-hot); color: #FFFFFF; cursor: pointer;
-      display: grid; place-items: center; flex-shrink: 0;
-      box-shadow: 0 10px 26px rgba(247, 37, 133, 0.45);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+    .docked-rest-inner { max-width: 1020px; margin: 0 auto; }
+
+    /* More Screen & Sub-View Navigation List */
+    .menu-list { display: grid; gap: 8px; }
+    .menu-row-btn {
+      width: 100%; min-height: 52px; padding: 12px 14px; border-radius: 14px;
+      background: var(--surface-var); border: 1px solid var(--outline); color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: start; transition: border-color 160ms ease;
     }
-    .floating-ai-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
-    .floating-ai-btn.active { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 12px 28px rgba(247, 37, 133, 0.55); }
-    .floating-ai-btn.minimized { width: 46px; height: 46px; }
-    .floating-portal-btn {
-      height: 48px; min-width: 48px; padding: 0 14px; border-radius: 999px;
-      background: var(--surface); border: 1px solid var(--outline); color: var(--text);
-      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5);
+    .menu-row-btn:hover { border-color: var(--pink-soft); }
+    .menu-row-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .menu-row-icon {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--inner-bg);
+      border: 1px solid var(--outline); display: grid; place-items: center; flex-shrink: 0; color: var(--primary-bright);
     }
-    body.light .floating-portal-btn { box-shadow: 0 12px 32px rgba(90, 15, 46, 0.14); }
-    .floating-portal-btn.active { border-color: transparent; background: var(--grad-hot); color: #FFFFFF; }
-    @media (max-width: 420px) {
-      .floating-portal-btn { width: 48px; padding: 0; }
-      .floating-portal-label { display: none; }
+    .ai-cta-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface-var); border-color: rgba(247, 37, 133, 0.35);
     }
+    .subview-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+    }
+    .back-btn {
+      min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 12px;
+      background: var(--surface-var); border: 1px solid var(--outline); color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .back-btn:hover { border-color: var(--pink-soft); }
 
     .set-table-row {
-      display: grid; grid-template-columns: 28px 64px 1fr 1fr 48px; gap: 6px;
+      display: grid; grid-template-columns: 28px 64px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 6px;
       align-items: center; margin-top: 7px; padding: 6px; border-radius: 12px;
+    }
+    @media (max-width: 390px) {
+      .set-table-row { grid-template-columns: 22px 52px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 4px; padding: 4px; }
     }
     .set-table-row.completed { background: rgba(255, 224, 102, 0.14); }
     .set-num-input {
       min-height: 46px; font-size: 16px; font-weight: 700; text-align: center;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: tabular-nums; padding: 6px 4px;
     }
     .ex-lib-card { display: flex; gap: 12px; align-items: center; cursor: pointer; transition: border-color 160ms ease; }
     .ex-lib-card:hover { border-color: var(--pink-soft); }
-    .ex-thumb { width: 108px; height: 68px; object-fit: cover; border-radius: 12px; border: 1px solid var(--outline); flex-shrink: 0; background: var(--inner-bg); }
+    .ex-thumb { width: 100px; height: 66px; object-fit: cover; border-radius: 12px; border: 1px solid var(--outline); flex-shrink: 0; background: var(--inner-bg); }
 
     @keyframes sheetSpringIn {
       0% { opacity: 0.7; transform: translateY(100%); }
@@ -381,42 +382,41 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 6, 16, 0.7);
+      position: fixed; inset: 0; background: rgba(16, 6, 13, 0.78);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
     }
     .modal-card {
-      background: rgba(34, 12, 28, 0.88);
-      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1px solid var(--outline); border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--outline); border-radius: 20px;
       max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px;
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5);
-      animation: modalCenterIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 16px 36px rgba(14, 5, 11, 0.55);
+      animation: modalCenterIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    body.light .modal-card { background: rgba(255, 246, 240, 0.9); box-shadow: 0 12px 32px rgba(90, 15, 46, 0.16); }
+    body.light .modal-card { background: var(--surface); box-shadow: 0 16px 36px rgba(90, 15, 46, 0.16); }
     .modal-sheet-handle { display: none; width: 44px; height: 4px; border-radius: 999px; background: var(--outline); margin: 0 auto 12px; }
     @media (max-width: 640px) {
       .modal-backdrop { align-items: flex-end; padding: 0; }
       .modal-card {
         border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-        border-top-left-radius: 24px; border-top-right-radius: 24px;
+        border-top-left-radius: 22px; border-top-right-radius: 22px;
         max-height: 90vh; padding: 12px 16px calc(22px + env(safe-area-inset-bottom, 0px)) 16px;
-        animation: sheetSpringIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+        animation: sheetSpringIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .modal-sheet-handle { display: block; }
     }
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(34, 12, 28, 0.94); border: 1px solid var(--pink-soft); color: var(--text);
-      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 120;
-      box-shadow: 0 12px 32px rgba(26, 10, 20, 0.5); display: none;
+      background: var(--surface-var); border: 1px solid var(--pink-soft); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 120;
+      box-shadow: 0 10px 26px rgba(16, 5, 12, 0.45); display: none;
     }
-    body.light .toast { background: rgba(255, 248, 244, 0.96); }
+    body.light .toast { background: #FFFFFF; }
     .chat-box {
       max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
       padding: 10px; background: var(--inner-bg); border: 1px solid var(--outline); border-radius: 14px; margin-bottom: 10px;
       scrollbar-width: thin; scrollbar-color: var(--outline) transparent;
     }
-    .msg { padding: 10px 13px; border-radius: 14px; max-width: 86%; font-size: 13px; white-space: pre-wrap; }
+    .msg { padding: 10px 13px; border-radius: 14px; max-width: 86%; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
     .msg.user { margin-inline-start: auto; background: var(--grad-hot); color: #FFFFFF; }
     .msg.bot { margin-inline-end: auto; background: var(--surface-var); border: 1px solid var(--outline); color: var(--text); }
     .pose-stage {
@@ -430,8 +430,8 @@
       position: absolute; top: 8px; inset-inline: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none;
     }
     .pose-pill {
-      background: rgba(18, 6, 14, 0.86); border: 1px solid rgba(255, 247, 242, 0.22); color: #FFF7F2;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(18, 6, 14, 0.88); border: 1px solid rgba(255, 247, 242, 0.25); color: #FFF7F2;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
     }
     .pose-feedback {
       margin-top: 8px; border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 700;
@@ -439,34 +439,30 @@
       display: flex; align-items: center; gap: 7px;
     }
     .pose-feedback.good { border-color: rgba(255, 224, 102, 0.55); background: rgba(255, 224, 102, 0.14); color: #FFE066; }
-    body.light .pose-feedback.good { color: #7A5400; }
-    .pose-feedback.warn { border-color: rgba(255, 184, 107, 0.55); background: rgba(255, 184, 107, 0.14); color: #FFB86B; }
-    body.light .pose-feedback.warn { color: #92400E; }
-    .pose-feedback.error { border-color: rgba(255, 92, 122, 0.6); background: rgba(255, 92, 122, 0.16); color: #FF8FAB; }
-    body.light .pose-feedback.error { color: #B41738; }
+    body.light .pose-feedback.good { color: #6B4A00; }
+    .pose-feedback.warn { border-color: rgba(255, 184, 107, 0.55); background: rgba(255, 184, 107, 0.14); color: #FFC78A; }
+    body.light .pose-feedback.warn { color: #7C3405; }
+    .pose-feedback.error { border-color: rgba(255, 92, 122, 0.6); background: rgba(255, 92, 122, 0.16); color: #FFB3C6; }
+    body.light .pose-feedback.error { color: #9E1432; }
     .compare-wrap { position: relative; width: 100%; height: 240px; border-radius: 14px; overflow: hidden; border: 1px solid var(--outline); background: var(--inner-bg); }
     .compare-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .plate-rack { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 14px 8px; background: var(--inner-bg); border-radius: 14px; border: 1px solid var(--outline); min-height: 88px; overflow-x: auto; }
     .bar-shaft { width: 36px; height: 10px; background: var(--muted); border-radius: 3px; }
-    .plate { border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 9px; font-weight: 800; writing-mode: vertical-rl; }
-    .client-row { background: var(--surface-var); border: 1px solid var(--outline); border-radius: 14px; padding: 11px; margin-bottom: 8px; cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
+    .plate { border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 12px; font-weight: 700; writing-mode: vertical-rl; }
+    .client-row { background: var(--surface-var); border: 1px solid var(--outline); border-radius: 14px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
     .client-row:hover { border-color: var(--pink-soft); }
     .client-row.selected { border-color: var(--primary-bright); background: rgba(247, 37, 133, 0.14); }
     @keyframes amainoCadencePulse { 0% { transform: translateX(-38%); } 55% { transform: translateX(38%); } 100% { transform: translateX(-38%); } }
     .amaino-motion-track { position: relative; height: 26px; border-radius: 999px; background: var(--inner-bg); border: 1px solid var(--outline); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .amaino-motion-dot { width: 54px; height: 15px; border-radius: 999px; background: linear-gradient(90deg, var(--primary-bright), var(--emerald)); animation: amainoCadencePulse 5s ease-in-out infinite; }
-    .onboarding-card { max-width: 580px; margin: 24px auto; background: var(--surface); border: 1px solid var(--outline); border-radius: 24px; padding: 22px; display: grid; gap: 16px; }
+    .onboarding-card { max-width: 580px; margin: 24px auto; background: var(--surface); border: 1px solid var(--outline); border-radius: 22px; padding: 22px; display: grid; gap: 16px; }
     .onboarding-steps-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .onboarding-step-seg { height: 6px; border-radius: 999px; background: var(--surface-var); border: 1px solid var(--outline); }
     .onboarding-step-seg.active { background: linear-gradient(90deg, #FFE066, #FF8FAB); border-color: transparent; }
-    .onboarding-choice { width: 100%; background: var(--surface-var); border: 1px solid var(--outline); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; text-align: start; color: var(--text); cursor: pointer; min-height: 48px; }
+    .onboarding-choice { width: 100%; background: var(--surface-var); border: 1px solid var(--outline); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; text-align: start; color: var(--text); cursor: pointer; min-height: 48px; font-size: 14px; }
     .onboarding-choice.active { border-color: var(--primary-bright); background: rgba(247, 37, 133, 0.16); }
     .disclosure-btn { width: 100%; background: transparent; border: none; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 2px 0; min-height: 48px; text-align: start; }
     .disclosure-chevron { width: 44px; height: 44px; border-radius: 999px; background: var(--surface-var); border: 1px solid var(--outline); display: grid; place-items: center; flex-shrink: 0; color: var(--muted); }
-    @supports not (backdrop-filter: blur(1px)) {
-      .topbar, .floating-pill, .floating-rest-bar, .floating-portal-btn, .modal-card, .bento-hero { background: rgba(40, 16, 36, 0.92); }
-      body.light .topbar, body.light .floating-pill, body.light .floating-rest-bar, body.light .floating-portal-btn, body.light .modal-card, body.light .bento-hero { background: rgba(255, 248, 244, 0.96); }
-    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
@@ -489,7 +485,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function ico(name, size = 16) {
-    const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"`;
+    const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true"`;
     const paths = {
       home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
       dumbbell: '<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>',
@@ -525,8 +521,13 @@
       repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+      chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
       chevronDown: '<polyline points="6 9 12 15 18 9"/>',
       chevronUp: '<polyline points="18 15 12 9 6 15"/>',
+      arrowLeft: '<path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/>',
+      more: '<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>',
+      message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
       x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
       logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>'
     };
@@ -851,7 +852,10 @@
   const DICT = {
     ar: {
       brandSub: 'نظام الأداء الذكي المتكامل',
-      navHome: 'الرئيسية', navPlan: 'التمارين', navFood: 'التغذية', navCoach: 'المدرب AI', navProgress: 'التطور', navClients: 'المتدربين',
+      navHome: 'الرئيسية', navPlan: 'التمارين', navFood: 'التغذية', navCoach: 'المدرب AI', navProgress: 'التطور', navMore: 'المزيد',
+      navClients: 'المتدربين', navPrograms: 'البرامج', navMessages: 'الرسائل',
+      moreTitle: 'المزيد والإعدادات', coachMode: 'وضع المدرب', enterCoachMode: 'دخول وضع المدرب', backToTrainee: 'رجوع لوضع المتدرب',
+      backToWorkout: 'رجوع للتمرين', back: 'رجوع',
       readiness: 'الجاهزية', workouts: 'التمارين', volume: 'حجم الحمل', todayKcal: 'سعرات اليوم',
       recoveryTitle: 'استشفاء العضلات (72 ساعة)', waterTitle: 'ترطيب المياه اليومي', bioTitle: 'الإيقاع الحيوي (24 ساعة)',
       challengesTitle: 'تحديات الشهر', coachInbox: 'رسائل المدرب والبرنامج', sendReply: 'إرسال رد للمدرب',
@@ -869,7 +873,10 @@
     },
     en: {
       brandSub: 'Automated Performance OS',
-      navHome: 'Home', navPlan: 'Workouts', navFood: 'Nutrition', navCoach: 'AI Coach', navProgress: 'Progress', navClients: 'Clients',
+      navHome: 'Home', navPlan: 'Workouts', navFood: 'Nutrition', navCoach: 'AI Coach', navProgress: 'Progress', navMore: 'More',
+      navClients: 'Clients', navPrograms: 'Programs', navMessages: 'Messages',
+      moreTitle: 'More & Settings', coachMode: 'Coach Mode', enterCoachMode: 'Enter Coach Mode', backToTrainee: 'Back to Trainee Mode',
+      backToWorkout: 'Back to Workout', back: 'Back',
       readiness: 'Readiness', workouts: 'Workouts', volume: 'Total Volume', todayKcal: 'Today kcal',
       recoveryTitle: 'Muscle Recovery (72h)', waterTitle: 'Daily Hydration', bioTitle: '24h Bio-Rhythm',
       challengesTitle: 'Monthly Challenges', coachInbox: 'Coach Notes & Updates', sendReply: 'Send Reply to Coach',
@@ -1002,13 +1009,16 @@
     historyQuery: '',
     chartKind: 'weight',
     coachSubTab: 'compliance',
+    coachMode: false,
+    coachPortalTab: 'clients',
+    clientSubView: null,
+    lastMainTab: 'home',
     clientSearch: '',
     clientFilter: 'all',
     compareSlider: 50,
     aiBusy: false,
     aiFoodDraft: '',
     aiFoodBusy: false,
-    navMinimized: false,
     onboardingStep: 1,
     obPlace: 'gym',
     toolsExpanded: false,
@@ -1759,8 +1769,8 @@
         <polyline points="${poly}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         ${coords.map((c, idx) => `
           <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="var(--inner-bg)" stroke="${color}" stroke-width="2.5"/>
-          ${(idx === 0 || idx === coords.length - 1 || coords.length <= 6) ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">${c.v}${unitLabel}</text>` : ''}
-          ${(idx === 0 || idx === coords.length - 1) ? `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--muted)" font-size="9">${esc(c.label)}</text>` : ''}
+          ${(idx === 0 || idx === coords.length - 1 || coords.length <= 6) ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">${c.v}${unitLabel}</text>` : ''}
+          ${(idx === 0 || idx === coords.length - 1) ? `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--muted)" font-size="12">${esc(c.label)}</text>` : ''}
         `).join('')}
       </svg>`;
   }
@@ -1782,9 +1792,9 @@
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:96px;display:block">
         <polyline points="${pts.join(' ')}" fill="none" stroke="var(--primary-bright)" stroke-width="2.5" stroke-linecap="round"/>
         <line x1="${nowX.toFixed(1)}" y1="8" x2="${nowX.toFixed(1)}" y2="${H - 12}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 3"/>
-        <text x="${isAr ? W - 16 : 16}" y="${H - 2}" text-anchor="${isAr ? 'end' : 'start'}" fill="var(--muted)" font-size="9">00:00</text>
-        <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)" font-size="9">12:00</text>
-        <text x="${isAr ? 16 : W - 16}" y="${H - 2}" text-anchor="${isAr ? 'start' : 'end'}" fill="var(--muted)" font-size="9">24:00</text>
+        <text x="${isAr ? W - 16 : 16}" y="${H - 2}" text-anchor="${isAr ? 'end' : 'start'}" fill="var(--muted)" font-size="12">00:00</text>
+        <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)" font-size="12">12:00</text>
+        <text x="${isAr ? 16 : W - 16}" y="${H - 2}" text-anchor="${isAr ? 'start' : 'end'}" fill="var(--muted)" font-size="12">24:00</text>
       </svg>`;
   }
 
@@ -2019,7 +2029,7 @@
     if (box) box.textContent = ar ? 'جاري البحث...' : 'Searching...';
     const found = await lookupBarcode(code);
     if (!found) {
-      if (box) box.innerHTML = `<span class="badge err">${ico('x', 11)} ${ar ? 'الباركود غير موجود — أضفه كأكلة مخصصة' : 'Not found — add as custom food'}</span>`;
+      if (box) box.innerHTML = `<span class="badge err">${ar ? 'الباركود غير موجود — أضفه كأكلة مخصصة' : 'Not found — add as custom food'}</span>`;
     } else {
       const it = found.item;
       window.__lastScannedFood = it;
@@ -2035,7 +2045,7 @@
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      if (box) box.innerHTML = `<span class="badge err">${ico('x', 11)} ${ar ? 'الكاميرا غير متاحة — افتح التطبيق عبر HTTPS.' : 'Camera unavailable — open over HTTPS.'}</span>`;
+      if (box) box.innerHTML = `<span class="badge err">${ar ? 'الكاميرا غير متاحة — افتح التطبيق عبر HTTPS.' : 'Camera unavailable — open over HTTPS.'}</span>`;
       return;
     }
     stopBarcodeCam();
@@ -2065,7 +2075,7 @@
       }, 350);
     } catch {
       stopBarcodeCam();
-      if (box) box.innerHTML = `<span class="badge err">${ico('x', 11)} ${ar ? 'تعذر فتح الكاميرا — تأكد من إعطاء الإذن.' : 'Could not open camera — check permissions.'}</span>`;
+      if (box) box.innerHTML = `<span class="badge err">${ar ? 'تعذر فتح الكاميرا — تأكد من إعطاء الإذن.' : 'Could not open camera — check permissions.'}</span>`;
     }
   }
 
@@ -2114,6 +2124,26 @@
       </header>`;
   }
 
+  function renderRestTimerBar(inWorkout) {
+    if (ui.restRemaining <= 0) return '';
+    const t = DICT[state.lang];
+    const ar = state.lang === 'ar';
+    const pct = Math.round((ui.restRemaining / Math.max(1, ui.restTotal)) * 100);
+    const barInner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+        <span class="title-inline" style="font-size:13px;font-weight:700">${ico('clock', 16)} ${t.restTimer}: <span id="rest-countdown-lbl" class="timer-digits" style="color:var(--emerald)"><bdi dir="ltr">${ui.restRemaining}s</bdi></span></span>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${!inWorkout ? `<button class="btn btn-sm" data-act="back-to-workout">${t.backToWorkout}</button>` : ''}
+          <button class="btn btn-sm btn-secondary" data-act="stop-rest">${ar ? 'تخطي' : 'Skip'}</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="rest-countdown-bar" class="progress-fill" style="width:${pct}%"></div></div>`;
+    if (inWorkout) {
+      return `<div class="workout-rest-minibar" role="status" aria-live="polite">${barInner}</div>`;
+    }
+    return `<div class="docked-rest-bar" role="status" aria-live="polite"><div class="docked-rest-inner">${barInner}</div></div>`;
+  }
+
   function renderHome() {
     const t = DICT[state.lang];
     const ar = state.lang === 'ar';
@@ -2155,7 +2185,7 @@
           <div class="hero-kpi-row">
             <div>
               <div class="muted">${ar ? 'تمرينة اليوم الجاهزة' : "Today's Workout"}</div>
-              <div style="font-size:22px;font-weight:800;margin-top:2px">${esc(ar ? day.ar : day.en)}</div>
+              <div style="font-size:22px;font-weight:800;margin-top:2px;line-height:1.35">${esc(ar ? day.ar : day.en)}</div>
               <div class="muted tabular-nums" style="margin-top:2px">${exercises.length} ${ar ? 'تمارين مستهدفة' : 'targeted exercises'} • ${state.workoutLogs.length} ${t.workouts} • <bdi dir="ltr">${totalVol.toLocaleString()}</bdi> kg</div>
             </div>
             <div style="text-align:end">
@@ -2167,14 +2197,24 @@
             ${ico('play', 18)} <span>${ar ? 'ابدأ تمرينة اليوم بضغطة واحدة' : 'Start Today’s Workout'}</span>
           </button>
           <div class="quick-actions-row">
-            <button class="btn btn-sm btn-secondary" data-act="set-tab" data-tab="food">${ico('utensils', 14)} ${ar ? 'سجل وجبة' : 'Log Meal'}</button>
-            <button class="btn btn-sm btn-secondary" data-act="water-delta" data-delta="1">${ico('droplet', 14)} ${ar ? '+1 كوب ماء' : '+1 Water'}</button>
-            <button class="btn btn-sm btn-secondary" data-act="set-tab" data-tab="coach">${ico('bot', 14)} ${ar ? 'مساعد AI' : 'AI Coach'}</button>
+            <button class="btn btn-sm btn-secondary" data-act="set-tab" data-tab="food">${ico('utensils', 15)} ${ar ? 'سجل وجبة' : 'Log Meal'}</button>
+            <button class="btn btn-sm btn-secondary" data-act="water-delta" data-delta="1">${ico('droplet', 15)} ${ar ? '+1 كوب ماء' : '+1 Water'}</button>
           </div>
         </section>
 
+        <section class="bento-tile bento-span-12 ai-cta-card">
+          <div class="menu-row-main">
+            <div class="menu-row-icon">${ico('bot', 20)}</div>
+            <div style="min-width:0">
+              <div style="font-weight:700;font-size:15px">${t.navCoach}</div>
+              <div class="muted">${ar ? 'اسأل عن برنامجك، التغذية المصرية، أو الاستشفاء' : 'Ask about your routine, Egyptian meals, or recovery'}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm" data-act="open-ai-coach">${ico('sparkles', 15)} <span>${ar ? 'اسأل المدرب AI' : 'Ask AI Coach'}</span></button>
+        </section>
+
         <section class="bento-tile bento-medium">
-          <h3 class="card-title"><span class="title-inline">${ico('flame', 16)} ${ar ? 'توزيع الماكروز اليوم' : "Today's Macros"}</span> <span class="badge tabular-nums"><bdi dir="ltr">${Math.round(todayCal)} / ${eff.calories}</bdi></span></h3>
+          <h3 class="card-title"><span>${ar ? 'توزيع الماكروز اليوم' : "Today's Macros"}</span> <span class="badge tabular-nums"><bdi dir="ltr">${Math.round(todayCal)} / ${eff.calories}</bdi></span></h3>
           <div class="progress-track" style="margin-bottom:10px"><div class="progress-fill" style="width:${calPct}%"></div></div>
           <div class="grid-3">
             <div class="stat-box"><div class="stat-label">P ${ar ? 'بروتين' : 'Protein'}</div><div class="stat-val" style="font-size:15px;color:var(--emerald)"><bdi dir="ltr">${Math.round(todayP)}/${eff.protein}g</bdi></div></div>
@@ -2182,7 +2222,7 @@
             <div class="stat-box"><div class="stat-label">F ${ar ? 'دهون' : 'Fat'}</div><div class="stat-val" style="font-size:15px;color:var(--amber)"><bdi dir="ltr">${Math.round(todayF)}/${eff.fat}g</bdi></div></div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
-            <span class="muted title-inline">${ico('droplet', 14)} <strong class="tabular-nums"><bdi dir="ltr">${cups}/10</bdi></strong></span>
+            <span class="muted title-inline">${ico('droplet', 15)} <strong class="tabular-nums"><bdi dir="ltr">${cups}/10</bdi></strong></span>
             <button class="btn btn-secondary btn-sm" data-act="water-delta" data-delta="-1">-1</button>
             <div class="progress-track" style="flex:1"><div class="progress-fill hydration" style="width:${Math.min(100, cups * 10)}%"></div></div>
             <button class="btn btn-sm" data-act="water-delta" data-delta="1">+1</button>
@@ -2190,20 +2230,20 @@
         </section>
 
         <section class="bento-tile bento-medium">
-          <h3 class="card-title"><span class="title-inline">${ico('bot', 16)} ${t.coachInbox}</span></h3>
+          <h3 class="card-title"><span>${t.coachInbox}</span></h3>
           <div class="chat-box" id="home-coach-box" style="max-height:130px">
-            ${state.coachMessages.map((m) => `<div class="msg ${m.sender === 'coach' ? 'bot' : 'user'}">${esc(m.text)}<div class="muted" style="font-size:10px;margin-top:3px">${esc(m.at || '')}</div></div>`).join('')}
+            ${state.coachMessages.map((m) => `<div class="msg ${m.sender === 'coach' ? 'bot' : 'user'}">${esc(m.text)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(m.at || '')}</div></div>`).join('')}
           </div>
           <div style="display:flex;gap:8px">
             <input id="home-reply-input" class="input" placeholder="${ar ? 'اكتب ملاحظة للمدرب...' : 'Write a reply...'}" />
-            <button class="btn btn-sm" data-act="send-coach-reply" aria-label="${t.sendReply}">${ico('send', 14)}</button>
+            <button class="btn btn-sm" data-act="send-coach-reply" aria-label="${t.sendReply}">${ico('send', 15)}</button>
           </div>
         </section>
 
         <section class="bento-tile bento-span-12">
           <button class="disclosure-btn" data-act="toggle-home-tools">
             <div>
-              <div class="title-inline" style="font-weight:800;font-size:15px">${ico('sparkles', 16)} ${ar ? 'أدوات ذكية إضافية' : 'Additional Smart Tools'} <span class="badge info">${ar ? '5 أدوات' : '5 Tools'}</span></div>
+              <div class="title-inline" style="font-weight:700;font-size:15px">${ico('sparkles', 16)} ${ar ? 'أدوات ذكية إضافية' : 'Additional Smart Tools'} <span class="badge info">${ar ? '5 أدوات' : '5 Tools'}</span></div>
               <div class="muted" style="margin-top:2px">${ar ? 'الإيقاع الحيوي، فحص الكاميرا MediaPipe، ومخطط الميزانية' : 'Bio-Rhythm, MediaPipe FormCam & Budget Planner'}</div>
             </div>
             <span class="disclosure-chevron" aria-hidden="true">${ico(ui.toolsExpanded ? 'chevronUp' : 'chevronDown', 16)}</span>
@@ -2213,27 +2253,27 @@
               <div class="bento-tile bento-span-6" style="background:var(--surface-var);padding:14px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                   <div>
-                    <div style="font-weight:800;font-size:14px">${ar ? 'فحص الكاميرا MediaPipe' : 'MediaPipe FormCam'}</div>
+                    <div style="font-weight:700;font-size:14px">${ar ? 'فحص الكاميرا MediaPipe' : 'MediaPipe FormCam'}</div>
                     <div class="muted">${ar ? 'تحليل الزوايا والعدات لحظياً' : 'Live pose & rep tracking'}</div>
                   </div>
-                  <button class="btn btn-sm" data-act="launch-formcam" aria-label="FormCam">${ico('camera', 15)}</button>
+                  <button class="btn btn-sm" data-act="launch-formcam" aria-label="FormCam">${ico('camera', 16)}</button>
                 </div>
               </div>
               <div class="bento-tile bento-span-6" style="background:var(--surface-var);padding:14px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                   <div>
-                    <div style="font-weight:800;font-size:14px">${t.budgetBtn}</div>
+                    <div style="font-weight:700;font-size:14px">${t.budgetBtn}</div>
                     <div class="muted">${ar ? 'أفضل توليفة بروتين لميزانيتك' : 'Smart daily protein mix'}</div>
                   </div>
-                  <button class="btn btn-sm btn-emerald" data-act="open-modal" data-modal="budget" aria-label="${t.budgetBtn}">${ico('wallet', 15)}</button>
+                  <button class="btn btn-sm btn-emerald" data-act="open-modal" data-modal="budget" aria-label="${t.budgetBtn}">${ico('wallet', 16)}</button>
                 </div>
               </div>
               <div class="bento-tile bento-span-6" style="background:var(--inner-bg);padding:14px">
-                <h3 class="card-title"><span class="title-inline">${ico('clock', 16)} ${t.bioTitle}</span></h3>
+                <h3 class="card-title"><span>${t.bioTitle}</span></h3>
                 ${renderBioCurve()}
               </div>
               <div class="bento-tile bento-span-6" style="background:var(--inner-bg);padding:14px">
-                <h3 class="card-title"><span class="title-inline">${ico('sparkles', 16)} ${t.challengesTitle}</span></h3>
+                <h3 class="card-title"><span>${t.challengesTitle}</span></h3>
                 <div style="display:grid;gap:8px">
                   <button class="stat-box" style="text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center" data-act="inc-challenge" data-key="noSugar"><span class="stat-label">${ar ? 'بدون سكر' : 'No Sugar'}</span><strong class="stat-val" style="font-size:15px"><bdi dir="ltr">${state.challenges.noSugar}/30</bdi></strong></button>
                   <button class="stat-box" style="text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center" data-act="inc-challenge" data-key="steps10k"><span class="stat-label">${ar ? '10 آلاف خطوة' : '10k Steps'}</span><strong class="stat-val" style="font-size:15px"><bdi dir="ltr">${state.challenges.steps10k}/30</bdi></strong></button>
@@ -2241,7 +2281,7 @@
                 </div>
               </div>
               <div class="bento-tile bento-span-12" style="background:var(--inner-bg);padding:14px">
-                <h3 class="card-title"><span class="title-inline">${ico('target', 16)} ${t.recoveryTitle}</span> <span class="badge ok">${ar ? 'راحة إيجابية' : '72h Smart'}</span></h3>
+                <h3 class="card-title"><span>${t.recoveryTitle}</span> <span class="badge ok">${ar ? 'راحة إيجابية' : '72h Smart'}</span></h3>
                 <div class="grid-3">
                   ${Object.keys(rec).map((k) => {
                     const pct = rec[k];
@@ -2260,9 +2300,9 @@
     const t = DICT[state.lang];
     const ar = state.lang === 'ar';
     const subBtns = `
-      <div class="chip-row" style="margin-bottom:10px">
-        <button class="chip ${state.planSubTab === 'routine' ? 'active' : ''}" data-act="set-plan-sub" data-sub="routine">${ico('dumbbell', 14)} ${t.routineTab}</button>
-        <button class="chip ${state.planSubTab === 'library' ? 'active' : ''}" data-act="set-plan-sub" data-sub="library">${ico('book', 14)} ${t.libraryTab}</button>
+      <div class="segmented-control" style="margin-bottom:12px" role="tablist">
+        <button class="segmented-btn ${state.planSubTab === 'routine' ? 'active' : ''}" data-act="set-plan-sub" data-sub="routine" role="tab" aria-selected="${state.planSubTab === 'routine'}">${t.routineTab}</button>
+        <button class="segmented-btn ${state.planSubTab === 'library' ? 'active' : ''}" data-act="set-plan-sub" data-sub="library" role="tab" aria-selected="${state.planSubTab === 'library'}">${t.libraryTab}</button>
       </div>`;
 
     if (state.planSubTab === 'library') {
@@ -2270,7 +2310,7 @@
       return subBtns + `
         <section class="card">
           <h3 class="card-title">
-            <span class="title-inline">${ico('book', 16)} ${ar ? 'مكتبة Amaino العلمية للتمارين' : 'Amaino Scientific Exercise Library'} <span id="lib-count" class="tabular-nums">(${filtered.length}/${allEx.length})</span></span>
+            <span>${ar ? 'مكتبة Amaino العلمية للتمارين' : 'Amaino Scientific Exercise Library'} <span id="lib-count" class="tabular-nums">(${filtered.length}/${allEx.length})</span></span>
             <button class="btn btn-sm" data-act="open-modal" data-modal="custom-ex">${t.addCustomEx}</button>
           </h3>
           <input id="lib-search-input" class="input" value="${esc(ui.libQuery)}" placeholder="${ar ? 'ابحث باسم التمرين أو العضلة...' : 'Search exercise or muscle...'}" data-input="libQuery" style="margin-bottom:8px"/>
@@ -2288,10 +2328,10 @@
               ${DIFFICULTIES.map((d) => `<option value="${d}" ${ui.libDiff === d ? 'selected' : ''}>${d}</option>`).join('')}
             </select>
           </div>
-          <div class="chip-row">
-            <button class="chip ${ui.libSource === 'All' ? 'active' : ''}" data-act="lib-src" data-src="All">${ar ? 'الكل' : 'All'}</button>
-            <button class="chip ${ui.libSource === 'core' ? 'active' : ''}" data-act="lib-src" data-src="core">${ar ? 'أساسية Amaino' : 'Amaino Core'}</button>
-            <button class="chip ${ui.libSource === 'custom' ? 'active' : ''}" data-act="lib-src" data-src="custom">${ar ? 'مخصصة للمدرب' : 'Coach Custom'}</button>
+          <div class="segmented-control">
+            <button class="segmented-btn ${ui.libSource === 'All' ? 'active' : ''}" data-act="lib-src" data-src="All">${ar ? 'الكل' : 'All'}</button>
+            <button class="segmented-btn ${ui.libSource === 'core' ? 'active' : ''}" data-act="lib-src" data-src="core">${ar ? 'أساسية Amaino' : 'Amaino Core'}</button>
+            <button class="segmented-btn ${ui.libSource === 'custom' ? 'active' : ''}" data-act="lib-src" data-src="custom">${ar ? 'مخصصة للمدرب' : 'Coach Custom'}</button>
           </div>
         </section>
         <div id="lib-results">${renderLibResultsHtml(filtered)}</div>`;
@@ -2311,18 +2351,18 @@
     });
     const mins = Math.max(1, Math.floor((Date.now() - ui.sessionStartMs) / 60000));
 
-    return subBtns + `
+    return subBtns + renderRestTimerBar(true) + `
       <section class="card bento-hero">
         <div class="card-title">
-          <span class="title-inline">${ico('play', 16)} ${t.liveSession}</span>
+          <span>${t.liveSession}</span>
           <span class="badge ok tabular-nums" id="live-vol-badge">${liveSetsDone} sets • ${liveVol} kg • ${mins}m</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-sm btn-secondary" data-act="autofill-prev">${ico('rotate', 14)} ${t.autoFill}</button>
-          <button class="btn btn-sm btn-secondary" data-act="toggle-focus">${ico('target', 14)} ${t.focusMode}</button>
-          <button class="btn btn-sm" data-act="open-pose" data-pose="squat">${ico('camera', 14)} ${t.poseCamBtn}</button>
-          <button class="btn btn-sm btn-secondary" data-act="open-modal" data-modal="plates">${ico('dumbbell', 14)} ${t.plateCalc}</button>
-          <button class="btn btn-sm btn-secondary" data-act="open-modal" data-modal="tempo">${ico('clock', 14)} ${t.tempoBtn}</button>
+          <button class="btn btn-sm btn-secondary" data-act="autofill-prev">${ico('rotate', 15)} ${t.autoFill}</button>
+          <button class="btn btn-sm btn-secondary" data-act="toggle-focus">${ico('target', 15)} ${t.focusMode}</button>
+          <button class="btn btn-sm" data-act="open-pose" data-pose="squat">${ico('camera', 15)} ${t.poseCamBtn}</button>
+          <button class="btn btn-sm btn-secondary" data-act="open-modal" data-modal="plates">${ico('dumbbell', 15)} ${t.plateCalc}</button>
+          <button class="btn btn-sm btn-secondary" data-act="open-modal" data-modal="tempo">${ico('clock', 15)} ${t.tempoBtn}</button>
         </div>
       </section>
 
@@ -2364,37 +2404,42 @@
         const prev = getPrevExerciseSets(actualId);
         const { key, rows } = ensureActiveSets(actualId, item.sets, item.reps);
         const poseTarget = mapExerciseIdToPose(actualId);
+        const guideLbl = ar ? 'شرح التمرين' : 'Exercise Guide';
+        const camLbl = ar ? 'فحص الكاميرا' : 'FormCam Check';
+        const swapLbl = ar ? 'استبدال التمرين' : 'Swap Exercise';
+        const rmLbl = ar ? 'إزالة التمرين المضاف' : 'Remove Extra Exercise';
         return `
           <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px">
               <div>
-                <div style="font-weight:800;font-size:18px;line-height:1.3">${esc(ar ? info.name_ar : info.name_en)}</div>
+                <div style="font-weight:700;font-size:17px;line-height:1.35">${esc(ar ? info.name_ar : info.name_en)}</div>
                 <div class="muted">${esc(info.muscle_group)} • ${esc(info.equipment)} • <span class="tabular-nums">${item.reps} reps</span></div>
-                ${item.pivoted ? `<span class="badge ok" style="margin-top:5px">${ico('shield', 12)} ${ar ? 'بديل آمن للإصابة' : 'Injury Guard'}</span>` : ''}
+                ${item.pivoted ? `<span class="badge ok" style="margin-top:5px">${ar ? 'بديل آمن للإصابة' : 'Injury Guard'}</span>` : ''}
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap">
-                <button class="btn btn-sm btn-secondary" title="Guide" data-act="open-ex-detail" data-id="${esc(actualId)}">${ico('book', 14)}</button>
-                <button class="btn btn-sm btn-secondary" title="FormCam" data-act="open-pose" data-pose="${poseTarget}">${ico('camera', 14)}</button>
-                <button class="btn btn-sm btn-secondary" title="Swap" data-act="open-swap" data-orig="${esc(item.id)}">${ico('repeat', 14)}</button>
-                ${item.isExtra ? `<button class="btn btn-sm btn-danger" data-act="remove-extra-ex" data-id="${esc(item.id)}">✕</button>` : ''}
+                <button class="btn btn-sm btn-secondary" title="${guideLbl}" aria-label="${guideLbl}" data-act="open-ex-detail" data-id="${esc(actualId)}">${ico('book', 15)}</button>
+                <button class="btn btn-sm btn-secondary" title="${camLbl}" aria-label="${camLbl}" data-act="open-pose" data-pose="${poseTarget}">${ico('camera', 15)}</button>
+                <button class="btn btn-sm btn-secondary" title="${swapLbl}" aria-label="${swapLbl}" data-act="open-swap" data-orig="${esc(item.id)}">${ico('repeat', 15)}</button>
+                ${item.isExtra ? `<button class="btn btn-sm btn-danger" title="${rmLbl}" aria-label="${rmLbl}" data-act="remove-extra-ex" data-id="${esc(item.id)}">${ico('x', 15)}</button>` : ''}
               </div>
             </div>
-            <div class="set-table-row muted" style="font-size:11px;font-weight:700;margin-top:0">
+            <div class="set-table-row muted" style="font-size:12px;font-weight:700;margin-top:0">
               <span>#</span><span>${ar ? 'السابق' : 'Prev'}</span><span>kg</span><span>${ar ? 'تكرار' : 'Reps'}</span><span>✓</span>
             </div>
             ${rows.map((r, sIdx) => {
               const pTxt = prev?.[sIdx] ? `${prev[sIdx].kg || 0}×${prev[sIdx].reps || 0}` : '—';
+              const doneLbl = r.done ? (ar ? 'إلغاء إتمام المجموعة' : 'Mark set incomplete') : (ar ? 'إتمام المجموعة' : 'Mark set complete');
               return `
                 <div class="set-table-row ${r.done ? 'completed' : ''}">
                   <span class="tabular-nums" style="font-weight:800;text-align:center">${sIdx + 1}</span>
-                  <span class="muted tabular-nums" style="font-size:11px">${pTxt}</span>
+                  <span class="muted tabular-nums" style="font-size:12px">${pTxt}</span>
                   <input type="number" step="0.5" class="input set-num-input" value="${esc(r.kg)}" placeholder="kg" data-set-input="kg" data-key="${esc(key)}" data-idx="${sIdx}"/>
                   <input type="number" class="input set-num-input" value="${esc(r.reps)}" placeholder="reps" data-set-input="reps" data-key="${esc(key)}" data-idx="${sIdx}"/>
-                  <button class="btn btn-sm ${r.done ? 'btn-emerald' : 'btn-secondary'}" style="min-height:46px" data-act="toggle-set-done" data-key="${esc(key)}" data-idx="${sIdx}">${r.done ? ico('check', 16) : '○'}</button>
+                  <button class="btn btn-sm ${r.done ? 'btn-emerald' : 'btn-secondary'}" style="min-height:46px" aria-label="${doneLbl}" data-act="toggle-set-done" data-key="${esc(key)}" data-idx="${sIdx}">${r.done ? ico('check', 16) : '○'}</button>
                 </div>`;
             }).join('')}
             <div style="display:flex;gap:6px;margin-top:10px">
-              <button class="btn btn-sm btn-secondary" data-act="add-set-row" data-key="${esc(key)}">${ico('plus', 14)} ${ar ? 'مجموعة' : 'Set'}</button>
+              <button class="btn btn-sm btn-secondary" data-act="add-set-row" data-key="${esc(key)}">${ico('plus', 15)} ${ar ? 'مجموعة' : 'Set'}</button>
               ${rows.length > 1 ? `<button class="btn btn-sm btn-danger" data-act="del-set-row" data-key="${esc(key)}">- ${ar ? 'حذف' : 'Del'}</button>` : ''}
             </div>
           </section>`;
@@ -2426,25 +2471,25 @@
       <div class="home-bento-grid">
         <section class="bento-tile bento-hero ai-quicklog-tile">
           <h3 class="card-title">
-            <span class="title-inline">${ico('sparkles', 16)} ${ar ? 'التسجيل السريع بالذكاء الاصطناعي' : 'AI Conversational Meal Log'}</span>
+            <span>${ar ? 'التسجيل السريع بالذكاء الاصطناعي' : 'AI Conversational Meal Log'}</span>
             <span class="badge info">${ar ? 'اكتب أو انطق وجبتك' : 'Natural NLP'}</span>
           </h3>
           <div class="ai-quicklog-row">
             <input id="sa-ai-quick-input" class="ai-quicklog-input" value="${esc(ui.aiFoodDraft || '')}" placeholder="${ar ? 'مثال: 200 جرام صدور دجاج وعلبة زبادي' : 'e.g. 200g chicken breast and greek yogurt'}" />
-            <button class="btn btn-sm btn-secondary" style="min-height:46px;min-width:46px" title="Voice" data-act="sa-voice-food">${ico('mic', 17)}</button>
+            <button class="btn btn-sm btn-secondary" style="min-height:46px;min-width:46px" title="${ar ? 'إملاء صوتي' : 'Voice Dictation'}" aria-label="${ar ? 'إملاء صوتي' : 'Voice Dictation'}" data-act="sa-voice-food">${ico('mic', 17)}</button>
             <button class="btn btn-sm" style="min-height:46px" data-act="sa-ai-quick-log" ${ui.aiFoodBusy ? 'disabled' : ''}>${ico('send', 15)} <span>${ui.aiFoodBusy ? (ar ? 'تحليل...' : 'Parsing...') : (ar ? 'تسجيل' : 'Log')}</span></button>
           </div>
           <div class="chip-row" style="margin-top:10px;margin-bottom:0">
-            <button class="chip" data-act="open-modal" data-modal="barcode">${ico('barcode', 14)} ${t.scanBarcode}</button>
-            <button class="chip" data-act="open-modal" data-modal="label">${ico('tag', 14)} ${t.labelBtn}</button>
-            <button class="chip" data-act="open-modal" data-modal="custom-food">${ico('plus', 14)} ${t.addCustomFood}</button>
-            <button class="chip" data-act="open-modal" data-modal="budget">${ico('wallet', 14)} ${t.budgetBtn}</button>
+            <button class="chip" data-act="open-modal" data-modal="barcode">${ico('barcode', 15)} ${t.scanBarcode}</button>
+            <button class="chip" data-act="open-modal" data-modal="label">${ico('tag', 15)} ${t.labelBtn}</button>
+            <button class="chip" data-act="open-modal" data-modal="custom-food">${ico('plus', 15)} ${t.addCustomFood}</button>
+            <button class="chip" data-act="open-modal" data-modal="budget">${ico('wallet', 15)} ${t.budgetBtn}</button>
           </div>
         </section>
 
         <section class="bento-tile bento-span-6">
           <h3 class="card-title">
-            <span class="title-inline">${ico('flame', 16)} ${t.foodSummary} ${eff.isCoachOverride ? `<span class="badge ok">${ar ? 'هدف المدرب' : 'Coach Target'}</span>` : ''}</span>
+            <span class="title-inline">${t.foodSummary} ${eff.isCoachOverride ? `<span class="badge ok">${ar ? 'هدف المدرب' : 'Coach Target'}</span>` : ''}</span>
             <input type="date" class="input" style="width:auto;padding:4px 8px;min-height:44px" value="${ui.foodDate}" data-input="foodDate"/>
           </h3>
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap">
@@ -2463,7 +2508,7 @@
         </section>
 
         <section class="bento-tile bento-span-6">
-          <h3 class="card-title"><span class="title-inline">${ico('utensils', 16)} ${ar ? 'سجل وجبات اليوم' : "Day's Food Log"}</span> <span class="badge tabular-nums">${dayLogs.length}</span></h3>
+          <h3 class="card-title"><span>${ar ? 'سجل وجبات اليوم' : "Day's Food Log"}</span> <span class="badge tabular-nums">${dayLogs.length}</span></h3>
           <div style="max-height:240px;overflow-y:auto;display:grid;gap:8px">
             ${dayLogs.length === 0 ? `<div class="muted">${ar ? 'لم تسجل أي وجبة لهذا اليوم بعد.' : 'No meals logged for this date.'}</div>` :
               dayLogs.map((l) => `
@@ -2472,7 +2517,7 @@
                     <div style="font-weight:700;font-size:13px">${esc(ar ? l.nameAr : l.nameEn)}</div>
                     <div class="muted tabular-nums">${esc(l.meal)} • ${l.cal} kcal • P:${l.p}g C:${l.c}g F:${l.f}g</div>
                   </div>
-                  <button class="btn btn-sm btn-danger" data-act="del-food" data-id="${esc(l.id)}">✕</button>
+                  <button class="btn btn-sm btn-danger" aria-label="${ar ? 'حذف الوجبة' : 'Delete Meal'}" data-act="del-food" data-id="${esc(l.id)}">${ico('x', 15)}</button>
                 </div>`).join('')}
           </div>
         </section>
@@ -2509,10 +2554,18 @@
 
   function renderCoachAI() {
     const ar = state.lang === 'ar';
+    const t = DICT[state.lang];
     const aiLive = Boolean(state.cloud.geminiKey || (state.cloud.supabaseUrl && state.cloud.supabaseAnon));
     return `
+      <div class="subview-header">
+        <button class="back-btn" data-act="back-from-ai" aria-label="${t.back}">
+          <span class="rtl-flip-icon">${ico('arrowLeft', 18)}</span>
+          <span>${t.back}</span>
+        </button>
+        ${aiLive ? `<span class="badge ok">Gemini Live</span>` : `<span class="badge">${ar ? 'وضع محلي' : 'Offline Mode'}</span>`}
+      </div>
       <section class="card">
-        <h3 class="card-title"><span class="title-inline">${ico('bot', 17)} ${ar ? 'المدرب الذكي Amaino Coach' : 'Amaino Smart Coach'}</span> ${aiLive ? `<span class="badge ok">Gemini Live</span>` : `<span class="badge">${ar ? 'وضع محلي' : 'Offline Mode'}</span>`}</h3>
+        <h3 class="card-title"><span>${ar ? 'المدرب الذكي Amaino Coach' : 'Amaino Smart Coach'}</span></h3>
         <div class="chip-row">
           <button class="chip" data-act="ai-quick" data-q="${ar ? 'احسب احتياجي من البروتين والسعرات اليوم' : 'Calculate my daily protein and calories'}">${ar ? 'سعراتي وبروتيني' : 'My Macros'}</button>
           <button class="chip" data-act="ai-quick" data-q="${ar ? 'ما هو استشفاء عضلاتي الجاهز للتمرين اليوم؟' : 'Which muscles are recovered today?'}">${ar ? 'استشفاء العضلات' : 'Recovery Check'}</button>
@@ -2524,7 +2577,7 @@
         </div>
         <div style="display:flex;gap:6px">
           <input id="ai-chat-input" class="input" placeholder="${ar ? 'اسأل المدرب الذكي...' : 'Ask Amaino Coach...'}" />
-          <button class="btn btn-sm btn-secondary" data-act="voice-chat">${ico('mic', 16)}</button>
+          <button class="btn btn-sm btn-secondary" aria-label="${ar ? 'إملاء صوتي' : 'Voice Input'}" data-act="voice-chat">${ico('mic', 16)}</button>
           <button class="btn btn-sm" data-act="send-ai-chat" ${ui.aiBusy ? 'disabled' : ''}>${ico('send', 15)} ${ar ? 'إرسال' : 'Send'}</button>
         </div>
       </section>`;
@@ -2553,17 +2606,17 @@
     return `
       <div class="home-bento-grid">
         <section class="bento-tile bento-span-6">
-          <h3 class="card-title"><span class="title-inline">${ico('trend', 16)} ${ar ? 'الرسوم البيانية والتقدم' : 'Progress Analytics'}</span></h3>
-          <div class="chip-row">
-            <button class="chip ${ui.chartKind === 'weight' ? 'active' : ''}" data-act="chart-kind" data-kind="weight">${ar ? 'تطور الوزن' : 'Weight'}</button>
-            <button class="chip ${ui.chartKind === 'volume' ? 'active' : ''}" data-act="chart-kind" data-kind="volume">${ar ? 'حجم الأوزان' : 'Volume'}</button>
-            <button class="chip ${ui.chartKind === 'calories' ? 'active' : ''}" data-act="chart-kind" data-kind="calories">${ar ? 'السعرات اليومية' : 'Calories'}</button>
+          <h3 class="card-title"><span>${ar ? 'الرسوم البيانية والتقدم' : 'Progress Analytics'}</span></h3>
+          <div class="segmented-control" style="margin-bottom:10px">
+            <button class="segmented-btn ${ui.chartKind === 'weight' ? 'active' : ''}" data-act="chart-kind" data-kind="weight">${ar ? 'الوزن' : 'Weight'}</button>
+            <button class="segmented-btn ${ui.chartKind === 'volume' ? 'active' : ''}" data-act="chart-kind" data-kind="volume">${ar ? 'الأوزان' : 'Volume'}</button>
+            <button class="segmented-btn ${ui.chartKind === 'calories' ? 'active' : ''}" data-act="chart-kind" data-kind="calories">${ar ? 'السعرات' : 'Calories'}</button>
           </div>
           ${renderSvgLineChart(chartPoints, color, unit)}
         </section>
 
         <section class="bento-tile bento-span-6">
-          <h3 class="card-title"><span class="title-inline">${ico('ruler', 16)} ${ar ? 'تسجيل الوزن والقياسات' : 'Log Body Measurements'}</span></h3>
+          <h3 class="card-title"><span>${ar ? 'تسجيل الوزن والقياسات' : 'Log Body Measurements'}</span></h3>
           <div class="grid-2">
             <div><label class="field-label">${ar ? 'الوزن (كجم)' : 'Weight (kg)'}</label><input id="log-w" type="number" step="0.1" class="input tabular-nums" value="${state.profile.weightKg}"/></div>
             <div><label class="field-label">${ar ? 'محيط الوسط (سم)' : 'Waist (cm)'}</label><input id="log-waist" type="number" step="0.5" class="input tabular-nums" value="${state.bodyLogs[state.bodyLogs.length - 1]?.waistCm || 88}"/></div>
@@ -2580,7 +2633,7 @@
         </section>
 
         <section class="bento-tile bento-span-6">
-          <h3 class="card-title"><span class="title-inline">${ico('camera', 16)} ${ar ? 'مقارنة الصور قبل / بعد' : 'Before / After Comparison'}</span></h3>
+          <h3 class="card-title"><span>${ar ? 'مقارنة الصور قبل / بعد' : 'Before / After Comparison'}</span></h3>
           <div class="grid-2" style="margin-bottom:8px">
             <label class="btn btn-sm btn-secondary">${ar ? 'رفع صورة قبل' : 'Upload Before'}<input type="file" accept="image/*" hidden data-photo="before"/></label>
             <label class="btn btn-sm btn-secondary">${ar ? 'رفع صورة بعد' : 'Upload After'}<input type="file" accept="image/*" hidden data-photo="after"/></label>
@@ -2594,10 +2647,27 @@
         </section>
 
         <section class="bento-tile bento-span-6">
-          <h3 class="card-title"><span class="title-inline">${ico('dumbbell', 16)} ${ar ? 'سجل التمارين السابقة' : 'Workout History'}</span> <span id="hist-count" class="badge tabular-nums">${logsFiltered.length}</span></h3>
+          <h3 class="card-title"><span>${ar ? 'سجل التمارين السابقة' : 'Workout History'}</span> <span id="hist-count" class="badge tabular-nums">${logsFiltered.length}</span></h3>
           <input id="hist-search-input" class="input" value="${esc(ui.historyQuery)}" placeholder="${ar ? 'ابحث في التمارين السابقة...' : 'Search past workouts...'}" data-input="historyQuery" style="margin-bottom:8px"/>
           <div id="hist-results" style="max-height:240px;overflow-y:auto">${renderHistoryListHtml(logsFiltered)}</div>
         </section>
+      </div>`;
+  }
+
+  function renderCoachAssignForm(sel, ar) {
+    return `
+      <div style="display:grid;gap:8px;margin-top:8px">
+        <div><label class="field-label">${ar ? 'تقسيمة المتدرب' : 'Assigned Split'}</label>
+          <select id="cli-split" class="input">${SPLITS.map((s) => `<option value="${s.id}" ${s.id === sel.assignedSplitId ? 'selected' : ''}>${esc(ar ? s.ar : s.en)}</option>`).join('')}</select>
+        </div>
+        <div class="grid-2">
+          <div><label class="field-label">Calories</label><input id="cli-cal" type="number" class="input tabular-nums" value="${sel.targetCalories}"/></div>
+          <div><label class="field-label">Protein (g)</label><input id="cli-p" type="number" class="input tabular-nums" value="${sel.targetProtein}"/></div>
+          <div><label class="field-label">Carbs (g)</label><input id="cli-c" type="number" class="input tabular-nums" value="${sel.targetCarbs}"/></div>
+          <div><label class="field-label">Fat (g)</label><input id="cli-f" type="number" class="input tabular-nums" value="${sel.targetFat}"/></div>
+        </div>
+        <div><label class="field-label">${ar ? 'ملاحظات المدرب للمتدرب' : 'Coach Notes'}</label><textarea id="cli-notes" class="input" rows="2">${esc(sel.coachNotes)}</textarea></div>
+        <button class="btn btn-emerald" data-act="save-client-plan" data-id="${esc(sel.id)}">${ico('send', 15)} ${ar ? 'إرسال وتطبيق على حساب المتدرب' : 'Assign & Sync to Trainee'}</button>
       </div>`;
   }
 
@@ -2611,27 +2681,83 @@
     const filtered = getFilteredClients(clients);
     const sel = clients.find((c) => c.id === state.selectedClientId) || clients[0];
 
+    const exitBannerBtn = `<button class="btn btn-sm btn-secondary" data-act="exit-coach-mode"><span class="rtl-flip-icon">${ico('arrowLeft', 15)}</span> <span>${t.backToTrainee}</span></button>`;
+
+    if (ui.coachPortalTab === 'programs') {
+      return `
+        <section class="card bento-hero">
+          <h3 class="card-title">
+            <span>${t.navPrograms}</span>
+            ${exitBannerBtn}
+          </h3>
+          ${sel ? `
+            <div style="margin-bottom:10px">
+              <label class="field-label">${ar ? 'المتدرب المستهدف' : 'Target Client'}</label>
+              <select class="input" data-select="selectedClientId">
+                ${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === sel.id ? 'selected' : ''}>${esc(c.name)} (${c.compliancePct}%)</option>`).join('')}
+              </select>
+            </div>
+            ${renderCoachAssignForm(sel, ar)}
+          ` : `<div class="muted">${ar ? 'أضف متدرباً أولاً.' : 'Add a client first.'}</div>`}
+        </section>`;
+    }
+
+    if (ui.coachPortalTab === 'messages') {
+      return `
+        <section class="card">
+          <h3 class="card-title">
+            <span>${t.navMessages}</span>
+            ${exitBannerBtn}
+          </h3>
+          ${sel ? `
+            <div style="margin-bottom:10px">
+              <label class="field-label">${ar ? 'المتدرب' : 'Client'}</label>
+              <select class="input" data-select="selectedClientId">
+                ${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === sel.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="chat-box">
+              ${state.coachMessages.map((m) => `<div class="msg ${m.sender === 'coach' ? 'user' : 'bot'}">${esc(m.text)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(m.at || '')}</div></div>`).join('')}
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="coach-msg-input" class="input" placeholder="${ar ? 'اكتب توجيه مباشر للمتدرب...' : 'Message trainee...'}" />
+              <button class="btn btn-sm" data-act="coach-send-msg" data-id="${esc(sel.id)}">${ico('send', 15)} ${ar ? 'إرسال' : 'Send'}</button>
+            </div>
+          ` : `<div class="muted">${ar ? 'لا يوجد متدربون حالياً.' : 'No clients available.'}</div>`}
+        </section>`;
+    }
+
+    const clientSubLabels = {
+      compliance: ar ? 'الالتزام' : 'Compliance',
+      assign: ar ? 'إرسال برنامج وسعرات' : 'Assign Plan & Macros',
+      weight: ar ? 'تطور الوزن' : 'Weight Chart',
+      chat: ar ? 'الرسائل' : 'Messages'
+    };
+
     return `
       <div class="home-bento-grid">
         <section class="bento-tile bento-hero">
           <h3 class="card-title">
-            <span class="title-inline">${ico('shield', 17)} ${t.coachBanner}</span>
-            <button class="btn btn-sm" data-act="open-modal" data-modal="new-client">${ico('plus', 14)} ${ar ? 'إضافة متدرب' : 'Add Client'}</button>
+            <span>${t.coachBanner}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${exitBannerBtn}
+              <button class="btn btn-sm" data-act="open-modal" data-modal="new-client">${ico('plus', 15)} ${ar ? 'إضافة متدرب' : 'Add Client'}</button>
+            </div>
           </h3>
           <div class="bento-stats-4">
-            <div class="stat-box"><div class="stat-label">${ico('users', 13)} ${ar ? 'المتدربون' : 'Clients'}</div><div class="stat-val">${clients.length}</div></div>
-            <div class="stat-box"><div class="stat-label">${ico('trend', 13)} ${ar ? 'متوسط الالتزام' : 'Avg Compliance'}</div><div class="stat-val" style="color:var(--emerald)">${avgComp}%</div></div>
-            <div class="stat-box"><div class="stat-label">${ico('alert', 13)} ${ar ? 'يحتاج متابعة' : 'Needs Check'}</div><div class="stat-val" style="color:var(--amber)">${lowCount}</div></div>
-            <div class="stat-box"><div class="stat-label">${ico('utensils', 13)} ${ar ? 'التزام التغذية' : 'Food Logged'}</div><div class="stat-val" style="color:var(--primary-bright)">${foodOkCount}/${clients.length}</div></div>
+            <div class="stat-box"><div class="stat-label">${ico('users', 14)} ${ar ? 'المتدربون' : 'Clients'}</div><div class="stat-val">${clients.length}</div></div>
+            <div class="stat-box"><div class="stat-label">${ico('trend', 14)} ${ar ? 'متوسط الالتزام' : 'Avg Compliance'}</div><div class="stat-val" style="color:var(--emerald)">${avgComp}%</div></div>
+            <div class="stat-box"><div class="stat-label">${ico('alert', 14)} ${ar ? 'يحتاج متابعة' : 'Needs Check'}</div><div class="stat-val" style="color:var(--amber)">${lowCount}</div></div>
+            <div class="stat-box"><div class="stat-label">${ico('utensils', 14)} ${ar ? 'التزام التغذية' : 'Food Logged'}</div><div class="stat-val" style="color:var(--primary-bright)">${foodOkCount}/${clients.length}</div></div>
           </div>
         </section>
 
         <section class="bento-tile bento-span-4">
           <input id="client-search-input" class="input" value="${esc(ui.clientSearch)}" placeholder="${ar ? 'ابحث عن متدرب...' : 'Search clients...'}" data-input="clientSearch" style="margin-bottom:8px"/>
-          <div class="chip-row">
-            <button class="chip ${ui.clientFilter === 'all' ? 'active' : ''}" data-act="cli-filter" data-f="all">${ar ? 'الكل' : 'All'} (${clients.length})</button>
-            <button class="chip ${ui.clientFilter === 'attention' ? 'active' : ''}" data-act="cli-filter" data-f="attention">${ar ? 'متابعة' : 'Attention'} (${lowCount})</button>
-            <button class="chip ${ui.clientFilter === 'foodMissing' ? 'active' : ''}" data-act="cli-filter" data-f="foodMissing">${ar ? 'بدون أكل' : 'No Food'}</button>
+          <div class="segmented-control">
+            <button class="segmented-btn ${ui.clientFilter === 'all' ? 'active' : ''}" data-act="cli-filter" data-f="all">${ar ? 'الكل' : 'All'} (${clients.length})</button>
+            <button class="segmented-btn ${ui.clientFilter === 'attention' ? 'active' : ''}" data-act="cli-filter" data-f="attention">${ar ? 'متابعة' : 'Attention'} (${lowCount})</button>
+            <button class="segmented-btn ${ui.clientFilter === 'foodMissing' ? 'active' : ''}" data-act="cli-filter" data-f="foodMissing">${ar ? 'بدون أكل' : 'No Food'}</button>
           </div>
           <div id="client-results" style="margin-top:8px">
             ${renderClientListHtml(filtered, sel)}
@@ -2639,39 +2765,48 @@
         </section>
 
         ${sel ? `
-          <section class="bento-tile bento-span-6" style="grid-column:span 8">
-            <h3 class="card-title"><span>${esc(sel.name)}</span> <span class="badge tabular-nums">${sel.targetCalories} kcal</span></h3>
-            <div class="chip-row">
-              <button class="chip ${ui.coachSubTab === 'compliance' ? 'active' : ''}" data-act="coach-sub" data-sub="compliance">${ar ? 'الالتزام' : 'Compliance'}</button>
-              <button class="chip ${ui.coachSubTab === 'assign' ? 'active' : ''}" data-act="coach-sub" data-sub="assign">${ar ? 'إرسال برنامج وسعرات' : 'Assign Plan & Macros'}</button>
-              <button class="chip ${ui.coachSubTab === 'weight' ? 'active' : ''}" data-act="coach-sub" data-sub="weight">${ar ? 'تطور الوزن' : 'Weight Chart'}</button>
-              <button class="chip ${ui.coachSubTab === 'chat' ? 'active' : ''}" data-act="coach-sub" data-sub="chat">${ar ? 'الرسائل' : 'Messages'}</button>
-            </div>
-            ${ui.coachSubTab === 'compliance' ? `
-              <div class="grid-2" style="margin-top:8px">
-                <div class="stat-box"><div class="stat-label">${ar ? 'آخر تمرين' : 'Last Workout'}</div><div class="stat-val" style="font-size:15px">${esc(sel.lastWorkoutDate)}</div></div>
-                <div class="stat-box"><div class="stat-label">${ar ? 'الأكل اليوم' : 'Food Today'}</div><div class="stat-val" style="font-size:15px">${sel.foodLoggedToday ? (ar ? 'مسجل بالكامل' : 'Logged') : (ar ? 'بانتظار التسجيل' : 'Pending')}</div></div>
-              </div>` : ''}
-            ${ui.coachSubTab === 'assign' ? `
-              <div style="display:grid;gap:8px;margin-top:8px">
-                <div><label class="field-label">${ar ? 'تقسيمة المتدرب' : 'Assigned Split'}</label>
-                  <select id="cli-split" class="input">${SPLITS.map((s) => `<option value="${s.id}" ${s.id === sel.assignedSplitId ? 'selected' : ''}>${esc(ar ? s.ar : s.en)}</option>`).join('')}</select>
-                </div>
-                <div class="grid-2">
-                  <div><label class="field-label">Calories</label><input id="cli-cal" type="number" class="input tabular-nums" value="${sel.targetCalories}"/></div>
-                  <div><label class="field-label">Protein (g)</label><input id="cli-p" type="number" class="input tabular-nums" value="${sel.targetProtein}"/></div>
-                  <div><label class="field-label">Carbs (g)</label><input id="cli-c" type="number" class="input tabular-nums" value="${sel.targetCarbs}"/></div>
-                  <div><label class="field-label">Fat (g)</label><input id="cli-f" type="number" class="input tabular-nums" value="${sel.targetFat}"/></div>
-                </div>
-                <div><label class="field-label">${ar ? 'ملاحظات المدرب للمتدرب' : 'Coach Notes'}</label><textarea id="cli-notes" class="input" rows="2">${esc(sel.coachNotes)}</textarea></div>
-                <button class="btn btn-emerald" data-act="save-client-plan" data-id="${esc(sel.id)}">${ico('send', 15)} ${ar ? 'إرسال وتطبيق على حساب المتدرب' : 'Assign & Sync to Trainee'}</button>
-              </div>` : ''}
-            ${ui.coachSubTab === 'weight' ? renderSvgLineChart((sel.weightHistory || []).map((w) => ({ label: w.date.slice(5), v: w.kg })), '#FF6B35', 'kg') : ''}
-            ${ui.coachSubTab === 'chat' ? `
-              <div style="display:flex;gap:8px;margin-top:8px">
-                <input id="coach-msg-input" class="input" placeholder="${ar ? 'اكتب توجيه مباشر للمتدرب...' : 'Message trainee...'}" />
-                <button class="btn btn-sm" data-act="coach-send-msg" data-id="${esc(sel.id)}">${ico('send', 14)} ${ar ? 'إرسال' : 'Send'}</button>
-              </div>` : ''}
+          <section class="bento-tile bento-span-8">
+            ${!ui.clientSubView ? `
+              <h3 class="card-title"><span>${esc(sel.name)}</span> <span class="badge tabular-nums">${sel.targetCalories} kcal</span></h3>
+              <div class="menu-list">
+                <button class="menu-row-btn" data-act="client-subview" data-sub="compliance">
+                  <span class="menu-row-main"><span class="menu-row-icon">${ico('check', 17)}</span><span>${clientSubLabels.compliance}</span></span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>
+                <button class="menu-row-btn" data-act="client-subview" data-sub="assign">
+                  <span class="menu-row-main"><span class="menu-row-icon">${ico('clipboard', 17)}</span><span>${clientSubLabels.assign}</span></span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>
+                <button class="menu-row-btn" data-act="client-subview" data-sub="weight">
+                  <span class="menu-row-main"><span class="menu-row-icon">${ico('trend', 17)}</span><span>${clientSubLabels.weight}</span></span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>
+                <button class="menu-row-btn" data-act="client-subview" data-sub="chat">
+                  <span class="menu-row-main"><span class="menu-row-icon">${ico('message', 17)}</span><span>${clientSubLabels.chat}</span></span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>
+              </div>
+            ` : `
+              <div class="subview-header">
+                <button class="back-btn" data-act="back-client-overview" aria-label="${t.back}">
+                  <span class="rtl-flip-icon">${ico('arrowLeft', 18)}</span>
+                  <span>${esc(sel.name)}</span>
+                </button>
+                <span class="badge info">${clientSubLabels[ui.clientSubView] || ''}</span>
+              </div>
+              ${ui.clientSubView === 'compliance' ? `
+                <div class="grid-2" style="margin-top:8px">
+                  <div class="stat-box"><div class="stat-label">${ar ? 'آخر تمرين' : 'Last Workout'}</div><div class="stat-val" style="font-size:15px">${esc(sel.lastWorkoutDate)}</div></div>
+                  <div class="stat-box"><div class="stat-label">${ar ? 'الأكل اليوم' : 'Food Today'}</div><div class="stat-val" style="font-size:15px">${sel.foodLoggedToday ? (ar ? 'مسجل بالكامل' : 'Logged') : (ar ? 'بانتظار التسجيل' : 'Pending')}</div></div>
+                </div>` : ''}
+              ${ui.clientSubView === 'assign' ? renderCoachAssignForm(sel, ar) : ''}
+              ${ui.clientSubView === 'weight' ? renderSvgLineChart((sel.weightHistory || []).map((w) => ({ label: w.date.slice(5), v: w.kg })), '#FF6B35', 'kg') : ''}
+              ${ui.clientSubView === 'chat' ? `
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <input id="coach-msg-input" class="input" placeholder="${ar ? 'اكتب توجيه مباشر للمتدرب...' : 'Message trainee...'}" />
+                  <button class="btn btn-sm" data-act="coach-send-msg" data-id="${esc(sel.id)}">${ico('send', 15)} ${ar ? 'إرسال' : 'Send'}</button>
+                </div>` : ''}
+            `}
           </section>` : ''}
       </div>`;
   }
@@ -2687,12 +2822,12 @@
       const signedIn = Boolean(state.cloud.userId);
       const accountLabel = state.cloud.email || state.cloud.phone || (ar ? 'حساب محلي' : 'Local Profile');
       body = `
-        <h3 class="card-title"><span class="title-inline">${ico('settings', 17)} ${ar ? 'الإعدادات والحساب' : 'Settings & Account'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
+        <h3 class="card-title"><span>${ar ? 'الإعدادات والحساب' : 'Settings & Account'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div class="settings-sheet-grid">
           <div class="stat-box settings-account-card">
             <div class="settings-account-head">
               <div>
-                <div style="font-weight:800;font-size:14px">${esc(state.profile.name)}</div>
+                <div style="font-weight:700;font-size:14px">${esc(state.profile.name)}</div>
                 <div class="muted" dir="ltr">${esc(accountLabel)}</div>
               </div>
               <span class="badge ${signedIn ? 'ok' : ''}">${signedIn ? (ar ? 'موثّق' : 'Synced') : (ar ? 'محلي' : 'Local')}</span>
@@ -2737,8 +2872,8 @@
       const { exercises: activeList } = getActiveDayExercises();
       const alreadyInDay = activeList.some((x) => (state.customSwaps[`${state.splitId}_${state.dayIdx}_${x.id}`] || x.id) === ex.id);
       body = `
-        <h3 class="card-title">${esc(ar ? ex.name_ar : ex.name_en)} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
-        <img src="${ex.image_url}" style="width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid var(--outline);margin-bottom:8px"/>
+        <h3 class="card-title"><span>${esc(ar ? ex.name_ar : ex.name_en)}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
+        <img src="${ex.image_url}" alt="${esc(ar ? ex.name_ar : ex.name_en)}" style="width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid var(--outline);margin-bottom:8px"/>
         ${ex.short_video_url ? `<video src="${esc(ex.short_video_url)}" controls playsinline style="width:100%;max-height:190px;border-radius:12px;margin-bottom:8px"></video>` : ''}
         <div class="amaino-motion-track" style="margin-bottom:8px"><div class="amaino-motion-dot"></div></div>
         <div class="chip-row"><span class="badge">${esc(ex.muscle_group)}</span><span class="badge">${esc(ex.equipment)}</span><span class="badge ok">${esc(ex.difficulty)}</span></div>
@@ -2748,8 +2883,8 @@
         <ul style="margin:0;padding-inline-start:20px;font-size:13px;color:var(--emerald)">${(ex.form_cues || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           ${!alreadyInDay ? `<button class="btn btn-sm btn-emerald" style="flex:1" data-act="add-ex-today" data-id="${esc(ex.id)}">+ ${ar ? 'أضف لتمرين اليوم' : 'Add to Today'}</button>` : ''}
-          <button class="btn btn-sm" style="flex:1" data-act="open-pose" data-pose="${mapExerciseIdToPose(ex.id)}">${ico('camera', 14)} ${t.poseCamBtn}</button>
-          ${ex.is_custom ? `<button class="btn btn-sm btn-danger" data-act="delete-custom-ex" data-id="${esc(ex.id)}">✕</button>` : ''}
+          <button class="btn btn-sm" style="flex:1" data-act="open-pose" data-pose="${mapExerciseIdToPose(ex.id)}">${ico('camera', 15)} ${t.poseCamBtn}</button>
+          ${ex.is_custom ? `<button class="btn btn-sm btn-danger" aria-label="${ar ? 'حذف التمرين المخصص' : 'Delete custom exercise'}" data-act="delete-custom-ex" data-id="${esc(ex.id)}">${ico('x', 15)}</button>` : ''}
           <button class="btn btn-sm btn-secondary" data-act="close-modal">${t.close}</button>
         </div>`;
     } else if (ui.modal.type === 'pose') {
@@ -2761,7 +2896,7 @@
         ['bicep', ar ? 'بايسبس كيرل (Curl)' : 'Bicep Curl'],
       ];
       body = `
-        <h3 class="card-title"><span class="title-inline">${ico('camera', 16)} ${t.poseCamBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-pose">✕</button></h3>
+        <h3 class="card-title"><span>${t.poseCamBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-pose" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div class="chip-row" style="margin-bottom:8px">
           ${exList.map(([id, lbl]) => `<button class="chip ${ui.pose.exercise === id ? 'active' : ''}" data-act="set-pose-ex" data-pose="${id}">${lbl}</button>`).join('')}
         </div>
@@ -2786,11 +2921,11 @@
           ${!ui.pose.running ? `<button class="btn btn-emerald" style="flex:1" data-act="start-pose-cam">▶ ${ar ? 'تشغيل الكاميرا' : 'Start Camera'}</button>`
             : `<button class="btn btn-danger" style="flex:1" data-act="stop-pose-cam">⏹ ${ar ? 'إيقاف' : 'Stop'}</button>`}
           <button class="btn btn-secondary" data-act="flip-pose-cam">🔄 ${ar ? 'تبديل الكاميرا' : 'Flip'}</button>
-          <button id="pose-voice-btn" class="btn btn-secondary" data-act="toggle-pose-voice">${ui.pose.voice ? '🔊' : '🔇'}</button>
+          <button id="pose-voice-btn" class="btn btn-secondary" aria-label="${ar ? 'تبديل الإرشاد الصوتي' : 'Toggle voice cues'}" data-act="toggle-pose-voice">${ui.pose.voice ? '🔊' : '🔇'}</button>
         </div>`;
     } else if (ui.modal.type === 'custom-ex') {
       body = `
-        <h3 class="card-title">${t.addCustomEx} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.addCustomEx}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
           <input id="cex-ar" class="input" placeholder="${ar ? 'اسم التمرين بالعربي' : 'Arabic Name'}"/>
           <input id="cex-en" class="input" placeholder="English Name"/>
@@ -2812,12 +2947,12 @@
         ['6223003190012', ar ? 'شوفان أبو عوف' : 'Abu Auf Oats'],
       ];
       body = `
-        <h3 class="card-title">📷 ${t.scanBarcode} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.scanBarcode}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <p class="muted">${ar ? 'امسح بالكاميرا أو أدخل باركود المنتج المصري للبحث الفوري:' : 'Scan with camera or enter Egyptian product barcode:'}</p>
         <div style="display:flex;gap:8px;margin:8px 0">
           <input id="bc-input" class="input" placeholder="622..." value="6221007002059"/>
           <button class="btn" data-act="lookup-barcode">${ar ? 'بحث' : 'Lookup'}</button>
-          <button class="btn btn-secondary" data-act="start-bc-cam">📷</button>
+          <button class="btn btn-secondary" aria-label="${ar ? 'فتح كاميرا الباركود' : 'Start barcode camera'}" data-act="start-bc-cam">${ico('camera', 17)}</button>
         </div>
         <div id="bc-cam-wrap" style="display:none;margin-bottom:8px">
           <video id="bc-video" autoplay playsinline muted style="width:100%;max-height:200px;border-radius:12px;background:#000;object-fit:cover"></video>
@@ -2829,7 +2964,7 @@
         <div id="bc-result" class="muted"></div>`;
     } else if (ui.modal.type === 'custom-food') {
       body = `
-        <h3 class="card-title">${t.addCustomFood} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.addCustomFood}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
           <input id="cf-name" class="input" placeholder="${ar ? 'اسم الأكلة (مثلاً: طبق كشري بيتي)' : 'Food Name'}"/>
           <div class="grid-2">
@@ -2845,7 +2980,7 @@
       const eff = calculateEffectiveMacros();
       const plan = optimizeBudgetMeals(120, eff.calories * 0.7, eff.protein * 0.75);
       body = `
-        <h3 class="card-title">💰 ${t.budgetBtn} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.budgetBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <p class="muted">${ar ? 'أفضل ترشيحات اقتصادية مصرية لأعلى بروتين وسعرات بأقل تكلفة:' : 'Best budget Egyptian high-protein foods:'}</p>
         <div style="display:grid;gap:6px;margin-bottom:10px">
           ${plan.chosen.map((c) => `<div style="display:flex;justify-content:space-between;padding:7px;background:var(--surface-var);border-radius:9px"><span>${esc(ar ? c.ar : c.en)}</span><span class="badge ok">${c.p}g P • ${c.cost} EGP</span></div>`).join('')}
@@ -2853,7 +2988,7 @@
         <div class="stat-box"><strong>${ar ? 'الإجمالي' : 'Total'}:</strong> ${plan.totalCal} kcal • ${plan.totalP}g P • ${plan.totalCost} EGP</div>`;
     } else if (ui.modal.type === 'label') {
       body = `
-        <h3 class="card-title">🏷️ ${t.labelBtn} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.labelBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <p class="muted">${ar ? 'أدخل بيانات العبوة لحساب السعرات الحقيقية:' : 'Enter label macros per serving:'}</p>
         <div class="grid-3">
           <input id="lbl-p" type="number" class="input" placeholder="P (g)" value="20"/>
@@ -2865,12 +3000,12 @@
     } else if (ui.modal.type === 'plates') {
       const w = Number(ui.modal.kg || 80);
       body = `
-        <h3 class="card-title">🏋️ ${t.plateCalc} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.plateCalc}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <input id="plate-kg-input" type="number" step="2.5" class="input" value="${w}" data-act="update-plates" style="margin-bottom:10px"/>
         <div id="plate-calc-output">${renderPlateCalcOutputHtml(w)}</div>`;
     } else if (ui.modal.type === 'tempo') {
       body = `
-        <h3 class="card-title">⏱️ ${t.tempoBtn} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.tempoBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <p class="muted">${ar ? '3 ثوانٍ نزول سلبي (Eccentric) • 1 ثانية ثبات • 1 ثانية صعود انفجاري' : '3s Eccentric • 1s Pause • 1s Concentric'}</p>
         <div class="amaino-motion-track" style="margin:12px 0"><div class="amaino-motion-dot"></div></div>
         <button class="btn btn-emerald" style="width:100%" data-act="beep-tempo">🔊 ${ar ? 'نغمة إيقاع' : 'Play Cue Beep'}</button>`;
@@ -2879,14 +3014,14 @@
       const info = getExerciseInfo(orig);
       const alts = getAllExercises().filter((e) => e.muscle_group === info.muscle_group && e.id !== orig).slice(0, 12);
       body = `
-        <h3 class="card-title">🔁 ${ar ? 'استبدال التمرين' : 'Swap Exercise'} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${ar ? 'استبدال التمرين' : 'Swap Exercise'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:7px">
           ${alts.map((a) => `<button class="btn btn-secondary" style="justify-content:space-between" data-act="do-swap" data-orig="${esc(orig)}" data-new="${esc(a.id)}"><span>${esc(ar ? a.name_ar : a.name_en)}</span><span class="badge">${esc(a.equipment)}</span></button>`).join('')}
         </div>`;
     } else if (ui.modal.type === 'profile') {
       const p = state.profile;
       body = `
-        <h3 class="card-title">👤 ${t.profileTitle} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.profileTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
           <input id="pr-name" class="input" value="${esc(p.name)}" placeholder="${ar ? 'الاسم' : 'Name'}"/>
           <div class="grid-2">
@@ -2905,7 +3040,7 @@
     } else if (ui.modal.type === 'reminders') {
       const r = state.reminders;
       body = `
-        <h3 class="card-title">🔔 ${t.remindersTitle} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.remindersTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
           <label style="display:flex;align-items:center;gap:8px"><input id="rem-en" type="checkbox" ${r.enabled ? 'checked' : ''}/> ${ar ? 'تفعيل إشعارات التمرين والمياه والوجبات' : 'Enable Workout, Water & Meal Alerts'}</label>
           <div class="grid-2">
@@ -2927,7 +3062,7 @@
         authMainHtml = `
           <div class="stat-box" style="margin-bottom:10px;border-color:rgba(16,185,129,0.5)">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="badge ok">✅ ${ar ? 'حساب موثّق ومسجل دخول' : 'Verified & Signed In'}</span>
+              <span class="badge ok">${ar ? 'حساب موثّق ومسجل دخول' : 'Verified & Signed In'}</span>
               <span class="badge">${esc((state.cloud.authProvider || 'email').toUpperCase())}</span>
             </div>
             <div style="margin-top:8px;font-size:13px;font-weight:700" dir="ltr">${esc(state.cloud.email || state.cloud.phone || state.cloud.userId)}</div>
@@ -2952,7 +3087,7 @@
                   <div><label class="field-label">${ar ? 'مفتاح الدولة' : 'Country'}</label><select id="auth-cc" class="input">${ccOpts}</select></div>
                   <div><label class="field-label">${ar ? 'رقم الموبايل' : 'Mobile Number'}</label><input id="auth-phone" type="tel" dir="ltr" class="input" value="${esc(a.phoneInput)}" placeholder="01012345678"/></div>
                 </div>
-                <p class="muted" style="margin:0;font-size:11px">${ar ? 'ملاحظة: لوصول رسالة SMS حقيقية على خطك، فعّل Phone Auth واربط مزود SMS (مثل Twilio أو Vonage) داخل مشروع Supabase.' : 'Note: Real carrier SMS requires enabling Phone Auth + Twilio/Vonage in your Supabase Dashboard.'}</p>
+                <p class="muted" style="margin:0;font-size:12px">${ar ? 'ملاحظة: لوصول رسالة SMS حقيقية على خطك، فعّل Phone Auth واربط مزود SMS (مثل Twilio أو Vonage) داخل مشروع Supabase.' : 'Note: Real carrier SMS requires enabling Phone Auth + Twilio/Vonage in your Supabase Dashboard.'}</p>
                 <button class="btn btn-emerald" data-act="auth-send-sms" ${dis}>📩 ${ar ? 'إرسال رسالة SMS على خطي' : 'Send Real SMS Code'}</button>
               ` : `
                 <div class="stat-box"><div class="muted">${ar ? 'تم إرسال رسالة SMS إلى:' : 'SMS sent to:'}</div><strong dir="ltr">${esc(a.sentPhone)}</strong></div>
@@ -3006,12 +3141,12 @@
       }
 
       body = `
-        <h3 class="card-title"><span class="title-inline">${ico('cloud', 16)} ${t.authTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${t.authTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         ${!hasSbConfig ? `<div class="pose-feedback warn" style="margin:0 0 10px 0">${ar ? 'للتسجيل الفعلي بجوجل والإيميل و SMS، أدخل Supabase Anon Key في إعدادات السحابة بالأسفل واضغط حفظ.' : 'To enable Google, Email & SMS auth, enter your Supabase Anon Key in Cloud Settings below and Save.'}</div>` : ''}
         ${a.authError ? `<div class="pose-feedback error" style="margin:0 0 10px 0">${ico('x', 15)} <span>${esc(a.authError)}</span></div>` : ''}
         ${authMainHtml}
         <hr style="border:none;border-top:1px solid var(--outline);margin:12px 0"/>
-        <button class="btn btn-secondary btn-sm" style="width:100%" data-act="auth-toggle-config">${ico('settings', 14)} ${ar ? 'إعدادات Supabase & Gemini API Key' : 'Supabase & Gemini API Key Settings'} ${(!hasSbConfig || a.showConfig) ? '▲' : '▼'}</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%" data-act="auth-toggle-config">${ico('settings', 15)} ${ar ? 'إعدادات Supabase & Gemini API Key' : 'Supabase & Gemini API Key Settings'} ${(!hasSbConfig || a.showConfig) ? '▲' : '▼'}</button>
         ${(!hasSbConfig || a.showConfig) ? `
           <div style="display:grid;gap:8px;margin-top:8px">
             <input id="cl-url" class="input" value="${esc(state.cloud.supabaseUrl)}" placeholder="Supabase URL"/>
@@ -3025,7 +3160,7 @@
         ` : ''}`;
     } else if (ui.modal.type === 'new-client') {
       body = `
-        <h3 class="card-title">+ ${ar ? 'إضافة متدرب جديد' : 'Add New Client'} <button class="btn btn-sm btn-secondary" data-act="close-modal">✕</button></h3>
+        <h3 class="card-title"><span>${ar ? 'إضافة متدرب جديد' : 'Add New Client'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
           <input id="nc-name" class="input" placeholder="${ar ? 'اسم المتدرب' : 'Client Name'}"/>
           <div class="grid-2">
@@ -3039,42 +3174,140 @@
     root.innerHTML = `<div class="modal-backdrop" data-act="backdrop-close"><div class="modal-card"><div class="modal-sheet-handle"></div>${body}</div></div>`;
   }
 
+  function renderMore() {
+    const t = DICT[state.lang];
+    const ar = state.lang === 'ar';
+    const signedIn = Boolean(state.cloud.userId);
+    const accountLabel = state.cloud.email || state.cloud.phone || (ar ? 'حساب محلي' : 'Local Profile');
+
+    return `
+      <h2 class="page-title">${t.moreTitle}</h2>
+      <div class="home-bento-grid">
+        <section class="bento-tile bento-span-12">
+          <div class="menu-list">
+            <button class="menu-row-btn" data-act="open-ai-coach">
+              <span class="menu-row-main">
+                <span class="menu-row-icon">${ico('bot', 20)}</span>
+                <span>
+                  <div style="font-weight:700;font-size:15px">${t.navCoach}</div>
+                  <div class="muted">${ar ? 'محادثة مباشرة وتحليل برنامجك والوجبات' : 'Direct AI chat for routines & meals'}</div>
+                </span>
+              </span>
+              <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+            </button>
+
+            ${state.role === 'coach' ? (
+              ui.coachMode ? `
+                <button class="menu-row-btn" data-act="exit-coach-mode">
+                  <span class="menu-row-main">
+                    <span class="menu-row-icon">${ico('user', 20)}</span>
+                    <span>
+                      <div style="font-weight:700;font-size:15px">${t.backToTrainee}</div>
+                      <div class="muted">${ar ? 'العودة إلى واجهة المتدرب اليومية' : 'Switch back to trainee workspace'}</div>
+                    </span>
+                  </span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>` : `
+                <button class="menu-row-btn" data-act="enter-coach-mode">
+                  <span class="menu-row-main">
+                    <span class="menu-row-icon">${ico('shield', 20)}</span>
+                    <span>
+                      <div style="font-weight:700;font-size:15px">${t.enterCoachMode}</div>
+                      <div class="muted">${ar ? 'إدارة المتدربين، البرامج، والرسائل' : 'Manage clients, programs, and messages'}</div>
+                    </span>
+                  </span>
+                  <span class="rtl-flip-icon muted">${ico('chevronRight', 18)}</span>
+                </button>`
+            ) : ''}
+          </div>
+        </section>
+
+        <section class="bento-tile bento-span-12">
+          <h3 class="card-title"><span>${ar ? 'الإعدادات' : 'Settings'}</span></h3>
+          <div class="settings-sheet-grid">
+            <div class="stat-box settings-control-row">
+              <span class="title-inline" style="font-weight:700;font-size:13px">${ico('shield', 16)} ${ar ? 'الوضع الحالي' : 'Active Role'}</span>
+              <div class="segmented-control">
+                <button class="segmented-btn ${state.role === 'trainee' ? 'active' : ''}" data-act="set-role" data-val="trainee">${ar ? 'متدرب' : 'Trainee'}</button>
+                <button class="segmented-btn ${state.role === 'coach' ? 'active' : ''}" data-act="set-role" data-val="coach">${ar ? 'مدرب' : 'Coach'}</button>
+              </div>
+            </div>
+
+            <div class="stat-box settings-control-row">
+              <span class="title-inline" style="font-weight:700;font-size:13px">${ar ? 'اللغة' : 'Language'}</span>
+              <div class="segmented-control">
+                <button class="segmented-btn ${state.lang === 'ar' ? 'active' : ''}" data-act="set-lang" data-val="ar">AR العربية</button>
+                <button class="segmented-btn ${state.lang === 'en' ? 'active' : ''}" data-act="set-lang" data-val="en">EN English</button>
+              </div>
+            </div>
+
+            <div class="stat-box settings-control-row">
+              <span class="title-inline" style="font-weight:700;font-size:13px">${state.theme === 'dark' ? ico('moon', 16) : ico('sun', 16)} ${ar ? 'المظهر' : 'Theme'}</span>
+              <div class="segmented-control">
+                <button class="segmented-btn ${state.theme === 'dark' ? 'active' : ''}" data-act="set-theme" data-val="dark">${ar ? 'غروب داكن' : 'Sunset Dark'}</button>
+                <button class="segmented-btn ${state.theme === 'light' ? 'active' : ''}" data-act="set-theme" data-val="light">${ar ? 'شروق فاتح' : 'Sunrise Light'}</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <button class="btn btn-secondary" data-act="open-modal" data-modal="reminders">${ico('bell', 16)} ${ar ? 'التذكيرات' : 'Reminders'}${state.reminders.enabled ? ' •' : ''}</button>
+              <button class="btn btn-secondary" data-act="open-modal" data-modal="profile">${ico('user', 16)} ${ar ? 'الملف والأهداف' : 'Profile & Goals'}</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bento-tile bento-span-12">
+          <h3 class="card-title"><span>${ar ? 'الحساب والمزامنة السحابية' : 'Account & Cloud Sync'}</span> <span class="badge ${signedIn ? 'ok' : ''}">${signedIn ? (ar ? 'موثّق' : 'Synced') : (ar ? 'محلي' : 'Local')}</span></h3>
+          <div class="stat-box settings-account-card">
+            <div class="settings-account-head">
+              <div>
+                <div style="font-weight:700;font-size:14px">${esc(state.profile.name)}</div>
+                <div class="muted" dir="ltr">${esc(accountLabel)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="flex:1" data-act="open-modal" data-modal="auth">${ico('cloud', 16)} ${t.authTitle}</button>
+              ${signedIn ? `<button class="btn btn-sm btn-danger" data-act="auth-signout">${ico('logOut', 15)} ${ar ? 'تسجيل الخروج' : 'Sign Out'}</button>` : ''}
+            </div>
+          </div>
+        </section>
+      </div>`;
+  }
+
   function renderBottomNav() {
     const t = DICT[state.lang];
     const ar = state.lang === 'ar';
-    const items = [
-      ['home', 'home', t.navHome],
-      ['plan', 'dumbbell', t.navPlan],
-      ['food', 'utensils', t.navFood],
-      ['progress', 'trend', t.navProgress],
-    ];
-    const minCls = ui.navMinimized ? 'minimized' : '';
-    const restBar = ui.restRemaining > 0 ? `
-      <div class="floating-rest-bar">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">
-          <span class="title-inline" style="font-size:13px;font-weight:800">${ico('clock', 15)} ${t.restTimer}: <span id="rest-countdown-lbl" class="timer-digits" style="color:var(--emerald)"><bdi dir="ltr">${ui.restRemaining}s</bdi></span></span>
-          <button class="btn btn-sm btn-secondary" data-act="stop-rest">${ar ? 'تخطي' : 'Skip'}</button>
-        </div>
-        <div class="progress-track"><div id="rest-countdown-bar" class="progress-fill" style="width:${Math.round((ui.restRemaining / Math.max(1, ui.restTotal)) * 100)}%"></div></div>
-      </div>` : '';
+    const isCoachBar = Boolean(ui.coachMode && state.role === 'coach');
+    const items = isCoachBar
+      ? [
+          ['clients', 'users', t.navClients],
+          ['programs', 'clipboard', t.navPrograms],
+          ['messages', 'message', t.navMessages],
+          ['more', 'more', t.navMore],
+        ]
+      : [
+          ['home', 'home', t.navHome],
+          ['plan', 'dumbbell', t.navPlan],
+          ['food', 'utensils', t.navFood],
+          ['progress', 'trend', t.navProgress],
+          ['more', 'more', t.navMore],
+        ];
+    const inWorkout = !isCoachBar && state.tab === 'plan' && state.planSubTab === 'routine';
+    const dockedRest = (!inWorkout && ui.restRemaining > 0) ? renderRestTimerBar(false) : '';
+    const activeKey = isCoachBar
+      ? (state.tab === 'more' ? 'more' : ui.coachPortalTab)
+      : (state.tab === 'coach' ? (ui.lastMainTab || 'home') : state.tab);
+    const actName = isCoachBar ? 'coach-nav' : 'set-tab';
 
     return `
-      <div class="floating-dock-wrap">
-        ${restBar}
-        <div class="floating-nav-row">
-          <nav class="floating-pill ${minCls}" aria-label="${ar ? 'التنقل الرئيسي' : 'Main Navigation'}">${items.map(([id, ic, lbl]) => `
-            <button class="floating-nav-btn ${state.tab === id ? 'active' : ''}" data-act="set-tab" data-tab="${id}" title="${lbl}" aria-label="${lbl}">
-              ${ico(ic, 18)}<span class="floating-nav-label">${lbl}</span>
-            </button>`).join('')}</nav>
-          <button class="floating-ai-btn ${state.tab === 'coach' ? 'active' : ''} ${minCls}" data-act="set-tab" data-tab="coach" title="${t.navCoach}" aria-label="${t.navCoach}">
-            ${ico('bot', 21)}
-          </button>
-          ${state.role === 'coach' ? `
-            <button class="floating-portal-btn ${state.tab === 'clients' ? 'active' : ''}" data-act="set-tab" data-tab="clients" title="${t.navClients}" aria-label="${t.navClients}">
-              ${ico('shield', 16)}<span class="floating-portal-label">${t.navClients}</span>
-            </button>` : ''}
-        </div>
-      </div>`;
+      ${dockedRest}
+      <nav class="bottom-nav" aria-label="${ar ? 'التنقل الرئيسي' : 'Main Navigation'}">
+        ${items.map(([id, ic, lbl]) => `
+          <button class="bottom-nav-btn ${activeKey === id ? 'active' : ''}" data-act="${actName}" data-tab="${id}" aria-label="${lbl}" aria-current="${activeKey === id ? 'page' : 'false'}">
+            ${ico(ic, 24)}
+            <span class="bottom-nav-label">${lbl}</span>
+          </button>`).join('')}
+      </nav>`;
   }
 
   function renderOnboarding() {
@@ -3147,13 +3380,19 @@
       return;
     }
 
+    if (state.role !== 'coach' && ui.coachMode) {
+      ui.coachMode = false;
+    }
+
     let mainHtml = '';
-    if (state.tab === 'home') mainHtml = renderHome();
+    if (state.tab === 'more') mainHtml = renderMore();
+    else if (ui.coachMode && state.role === 'coach') mainHtml = renderCoachPortal();
+    else if (state.tab === 'home') mainHtml = renderHome();
     else if (state.tab === 'plan') mainHtml = renderPlan();
     else if (state.tab === 'food') mainHtml = renderFood();
     else if (state.tab === 'coach') mainHtml = renderCoachAI();
     else if (state.tab === 'progress') mainHtml = renderProgress();
-    else if (state.tab === 'clients') mainHtml = renderCoachPortal();
+    else if (state.tab === 'clients') mainHtml = state.role === 'coach' ? renderCoachPortal() : renderHome();
 
     document.getElementById('app').innerHTML = renderTopBar() + mainHtml + renderBottomNav();
     renderModal();
@@ -3352,19 +3591,88 @@
     else if (act === 'set-theme') { state.theme = btn.dataset.val === 'light' ? 'light' : 'dark'; saveState(); render(); }
     else if (act === 'toggle-role') {
       state.role = state.role === 'trainee' ? 'coach' : 'trainee';
-      if (state.role === 'trainee' && state.tab === 'clients') state.tab = 'home';
-      if (state.role === 'coach') state.tab = 'clients';
+      if (state.role === 'trainee') {
+        ui.coachMode = false;
+        if (state.tab === 'clients') state.tab = 'home';
+      } else if (state.tab !== 'more') {
+        ui.coachMode = true;
+        ui.coachPortalTab = 'clients';
+        ui.clientSubView = null;
+        state.tab = 'clients';
+      }
       saveState(); render();
     }
     else if (act === 'set-role') {
       state.role = btn.dataset.val === 'coach' ? 'coach' : 'trainee';
-      if (state.role === 'trainee' && state.tab === 'clients') state.tab = 'home';
-      if (state.role === 'coach') state.tab = 'clients';
+      if (state.role === 'trainee') {
+        ui.coachMode = false;
+        if (state.tab === 'clients') state.tab = 'home';
+      } else if (state.tab !== 'more') {
+        ui.coachMode = true;
+        ui.coachPortalTab = 'clients';
+        ui.clientSubView = null;
+        state.tab = 'clients';
+      }
       saveState(); render();
     }
-    else if (act === 'set-tab') { state.tab = btn.dataset.tab; saveState(); render(); }
+    else if (act === 'set-tab') {
+      const dest = btn.dataset.tab;
+      if (dest !== 'coach' && dest !== 'clients') ui.lastMainTab = dest;
+      if (dest === 'clients' && state.role === 'coach') {
+        ui.coachMode = true;
+        ui.coachPortalTab = 'clients';
+        ui.clientSubView = null;
+      } else {
+        ui.coachMode = false;
+      }
+      state.tab = dest;
+      saveState(); render();
+    }
+    else if (act === 'open-ai-coach') {
+      ui.lastMainTab = (state.tab && state.tab !== 'coach') ? state.tab : (ui.lastMainTab || 'home');
+      ui.coachMode = false;
+      state.tab = 'coach';
+      saveState(); render();
+    }
+    else if (act === 'back-from-ai') {
+      state.tab = ui.lastMainTab || 'home';
+      saveState(); render();
+    }
+    else if (act === 'enter-coach-mode') {
+      if (state.role === 'coach') {
+        ui.coachMode = true;
+        ui.coachPortalTab = 'clients';
+        ui.clientSubView = null;
+        state.tab = 'clients';
+        saveState(); render();
+      }
+    }
+    else if (act === 'exit-coach-mode') {
+      ui.coachMode = false;
+      state.tab = 'home';
+      saveState(); render();
+    }
+    else if (act === 'coach-nav') {
+      const dest = btn.dataset.tab;
+      if (dest === 'more') {
+        state.tab = 'more';
+      } else {
+        ui.coachPortalTab = dest;
+        ui.clientSubView = null;
+        state.tab = 'clients';
+      }
+      saveState(); render();
+    }
+    else if (act === 'client-subview') { ui.clientSubView = btn.dataset.sub; render(); }
+    else if (act === 'back-client-overview') { ui.clientSubView = null; render(); }
+    else if (act === 'back-to-workout') {
+      ui.coachMode = false;
+      state.tab = 'plan';
+      state.planSubTab = 'routine';
+      saveState(); render();
+    }
     else if (act === 'toggle-home-tools') { ui.toolsExpanded = !ui.toolsExpanded; render(); }
-    else if (act === 'launch-formcam') { state.tab = 'plan'; ui.pose.exercise = 'squat'; ui.modal = { type: 'pose' }; saveState(); render(); }
+    else if (act === 'launch-formcam') { ui.coachMode = false; state.tab = 'plan'; ui.pose.exercise = 'squat'; ui.modal = { type: 'pose' }; saveState(); render(); }
     else if (act === 'ob-skip') { state.onboardingDone = true; saveState(); render(); }
     else if (act === 'ob-role') { state.role = btn.dataset.val; render(); }
     else if (act === 'ob-goal') { state.profile.goal = btn.dataset.val; render(); }
@@ -3653,7 +3961,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     else if (act === 'cli-filter') { ui.clientFilter = btn.dataset.f; render(); }
-    else if (act === 'select-client') { state.selectedClientId = btn.dataset.id; saveState(); render(); }
+    else if (act === 'select-client') { state.selectedClientId = btn.dataset.id; ui.clientSubView = null; saveState(); render(); }
     else if (act === 'coach-sub') { ui.coachSubTab = btn.dataset.sub; render(); }
     else if (act === 'save-client-plan') {
       const c = state.clients.find((x) => x.id === btn.dataset.id);
@@ -3969,6 +4277,7 @@
       else if (k === 'libDiff') { ui.libDiff = t.value; render(); }
       else if (k === 'mealSlot') { ui.mealSlot = t.value; render(); }
       else if (k === 'portion') { ui.portion = Number(t.value); render(); }
+      else if (k === 'selectedClientId') { state.selectedClientId = t.value; ui.clientSubView = null; saveState(); render(); }
     }
     if (t.dataset.photo && t.files?.[0]) {
       const fr = new FileReader();
@@ -3988,24 +4297,6 @@
       fr.readAsText(t.files[0]);
     }
   });
-
-  // Scroll-minimize Floating Capsule Navigation
-  let lastScrollY = window.scrollY || 0;
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY || 0;
-    const shouldMin = y > 36 && y > lastScrollY + 4;
-    const shouldExpand = y <= 24 || y < lastScrollY - 4;
-    if (shouldMin && !ui.navMinimized) {
-      ui.navMinimized = true;
-      document.querySelector('.floating-pill')?.classList.add('minimized');
-      document.querySelector('.floating-ai-btn')?.classList.add('minimized');
-    } else if (shouldExpand && ui.navMinimized) {
-      ui.navMinimized = false;
-      document.querySelector('.floating-pill')?.classList.remove('minimized');
-      document.querySelector('.floating-ai-btn')?.classList.remove('minimized');
-    }
-    lastScrollY = y;
-  }, { passive: true });
 
   // Smart Reminder Check Loop (every 60s)
   setInterval(() => {
