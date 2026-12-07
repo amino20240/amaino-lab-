@@ -119,7 +119,6 @@ export interface UserProfile {
   darkTheme: boolean;
   waterCups: number;
   waterDate: string;
-  geminiApiKey: string;
 }
 
 export interface ExerciseInfo {

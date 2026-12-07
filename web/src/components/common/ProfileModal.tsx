@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Dumbbell, GraduationCap, KeyRound, ShieldCheck } from 'lucide-react';
+import { Dumbbell, GraduationCap } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import { useAppStore } from '@/stores/useAppStore';
@@ -25,8 +25,6 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
   const [heightCm, setHeightCm] = useState(String(profile.heightCm));
   const [goal, setGoal] = useState<FitnessGoal>(profile.goal);
   const [actMultiplier, setActMultiplier] = useState(String(profile.actMultiplier));
-  const [geminiApiKey, setGeminiApiKey] = useState(profile.geminiApiKey);
-  const [showAdvancedApi, setShowAdvancedApi] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -38,8 +36,6 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
     setHeightCm(String(profile.heightCm));
     setGoal(profile.goal);
     setActMultiplier(String(profile.actMultiplier));
-    setGeminiApiKey(profile.geminiApiKey);
-    setShowAdvancedApi(Boolean(profile.geminiApiKey.trim()));
   }, [open, profile]);
 
   const handleSave = () => {
@@ -53,7 +49,6 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
         heightCm: Math.max(120, Number(heightCm) || 175),
         goal,
         actMultiplier: Number(actMultiplier) || 1.55,
-        geminiApiKey: geminiApiKey.trim(),
       },
       true
     );
@@ -149,38 +144,6 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
             <option value="1.725">{t.profile.actHigh}</option>
           </select>
         </div>
-      </div>
-
-      <div className="stat-box" style={{ marginTop: 12, padding: 10 }}>
-        <button
-          type="button"
-          className="disclosure-toggle"
-          onClick={() => setShowAdvancedApi((prev) => !prev)}
-          style={{ width: '100%', padding: 0, minHeight: 36 }}
-        >
-          <span className="card-title-inline" style={{ fontSize: 12, fontWeight: 700 }}>
-            <KeyRound size={14} color="var(--primary-bright)" />
-            <span>{t.profile.advancedApiToggle}</span>
-          </span>
-          {showAdvancedApi ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-        </button>
-
-        {showAdvancedApi && (
-          <div style={{ marginTop: 10 }}>
-            <div className="muted" style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8 }}>
-              <ShieldCheck size={14} color="var(--emerald)" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>{t.profile.advancedApiHint}</span>
-            </div>
-            <label className="field-label">{t.profile.apiKey}</label>
-            <input
-              className="input"
-              type="password"
-              value={geminiApiKey}
-              onChange={(e) => setGeminiApiKey(e.target.value)}
-              placeholder="AIza..."
-            />
-          </div>
-        )}
       </div>
 
       <button

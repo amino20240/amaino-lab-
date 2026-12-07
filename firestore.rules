@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Global safety net
+    // Global safety net: deny everything not explicitly matched
     match /{document=**} {
       allow read, write: if false;
     }
@@ -52,6 +52,19 @@ service cloud.firestore {
              data.waterCups is int && data.waterCups >= 0 && data.waterCups <= 20 &&
              data.waterDate is string && data.waterDate.size() == 10 &&
              data.onboarded is bool &&
+             data.plan in ['free', 'pro', 'coach'] &&
+             data.role in ['trainee', 'coach'] &&
+             (!('sleepHours' in data) || (data.sleepHours is number && data.sleepHours >= 0 && data.sleepHours <= 24)) &&
+             (!('dayIdx' in data) || (data.dayIdx is int && data.dayIdx >= 0 && data.dayIdx <= 10)) &&
+             (!('waterCupsByDate' in data) || data.waterCupsByDate is map) &&
+             (!('customSwaps' in data) || data.customSwaps is map) &&
+             (!('extraDayExercises' in data) || data.extraDayExercises is map) &&
+             (!('customFoods' in data) || (data.customFoods is list && data.customFoods.size() <= 100)) &&
+             (!('coachMessages' in data) || (data.coachMessages is list && data.coachMessages.size() <= 150)) &&
+             (!('coachTargetOverrides' in data) || data.coachTargetOverrides is map) &&
+             (!('challenges' in data) || data.challenges is map) &&
+             (!('reminders' in data) || data.reminders is map) &&
+             (!('migratedLocal' in data) || data.migratedLocal is bool) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -68,6 +81,7 @@ service cloud.firestore {
              data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 36000 &&
              data.muscles is list && data.muscles.size() <= 10 &&
              (data.muscles.size() == 0 || data.muscles[0] is string) &&
+             (!('exercises' in data) || (data.exercises is list && data.exercises.size() <= 30)) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -81,6 +95,9 @@ service cloud.firestore {
              data.carbs is int && data.carbs >= 0 && data.carbs <= 2000 &&
              data.fat is int && data.fat >= 0 && data.fat <= 1000 &&
              data.source in ['manual', 'preset', 'scanner', 'ai_cam', 'ai_label', 'budget', 'auto'] &&
+             (!('meal' in data) || data.meal in ['breakfast', 'lunch', 'dinner', 'snack']) &&
+             (!('nameAr' in data) || (data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 120)) &&
+             (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 120)) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -125,6 +142,14 @@ service cloud.firestore {
              data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
              data.sets is int && data.sets >= 1 && data.sets <= 12 &&
              data.reps is string && data.reps.size() >= 1 && data.reps.size() <= 30 &&
+             (!('nameAr' in data) || (data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 100)) &&
+             (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 100)) &&
+             (!('muscleGroup' in data) || (data.muscleGroup is string && data.muscleGroup.size() <= 40)) &&
+             (!('equipment' in data) || (data.equipment is string && data.equipment.size() <= 40)) &&
+             (!('difficulty' in data) || (data.difficulty is string && data.difficulty.size() <= 30)) &&
+             (!('shortVideoUrl' in data) || (data.shortVideoUrl is string && data.shortVideoUrl.size() <= 300)) &&
+             (!('executionSteps' in data) || (data.executionSteps is list && data.executionSteps.size() <= 15)) &&
+             (!('formCues' in data) || (data.formCues is list && data.formCues.size() <= 15)) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -133,32 +158,52 @@ service cloud.firestore {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
 
+      // User can only create their own profile with plan locked to 'free'
       allow create: if isOwner(userId) &&
                        isValidId(userId) &&
+                       incoming().plan == 'free' &&
                        incoming().keys().hasAll([
                          'userId', 'name', 'sex', 'age', 'weightKg', 'heightCm', 'goal', 'actMultiplier',
                          'targetKcal', 'targetProtein', 'targetCarbs', 'targetFat', 'splitId', 'equip',
                          'injury', 'mesoWeek', 'syncNutr', 'timeCrunch', 'deloadToday', 'lang',
-                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'createdAt', 'updatedAt'
+                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'plan', 'role', 'createdAt', 'updatedAt'
                        ]) &&
                        incoming().keys().hasOnly([
                          'userId', 'name', 'sex', 'age', 'weightKg', 'heightCm', 'goal', 'actMultiplier',
                          'targetKcal', 'targetProtein', 'targetCarbs', 'targetFat', 'splitId', 'equip',
                          'injury', 'mesoWeek', 'syncNutr', 'timeCrunch', 'deloadToday', 'lang',
-                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'createdAt', 'updatedAt'
+                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'plan', 'role',
+                         'sleepHours', 'dayIdx', 'waterCupsByDate', 'customSwaps', 'extraDayExercises',
+                         'customFoods', 'coachMessages', 'coachTargetOverrides', 'challenges', 'reminders',
+                         'migratedLocal', 'createdAt', 'updatedAt'
                        ]) &&
                        isValidUserProfile(incoming(), userId);
 
+      // Owner can update profile fields, but plan is strictly immutable from the frontend
       allow update: if isOwner(userId) &&
                        isValidId(userId) &&
                        incoming().userId == existing().userId &&
                        incoming().createdAt == existing().createdAt &&
+                       incoming().plan == existing().plan &&
+                       !('plan' in incoming().diff(existing()).affectedKeys()) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'sex', 'age', 'weightKg', 'heightCm', 'goal', 'actMultiplier',
+                         'targetKcal', 'targetProtein', 'targetCarbs', 'targetFat', 'splitId', 'equip',
+                         'injury', 'mesoWeek', 'syncNutr', 'timeCrunch', 'deloadToday', 'lang',
+                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'plan', 'role',
+                         'sleepHours', 'dayIdx', 'waterCupsByDate', 'customSwaps', 'extraDayExercises',
+                         'customFoods', 'coachMessages', 'coachTargetOverrides', 'challenges', 'reminders',
+                         'migratedLocal', 'createdAt', 'updatedAt'
+                       ]) &&
                        isValidUserProfile(incoming(), userId) &&
                        incoming().diff(existing()).affectedKeys().hasOnly([
                          'name', 'sex', 'age', 'weightKg', 'heightCm', 'goal', 'actMultiplier',
                          'targetKcal', 'targetProtein', 'targetCarbs', 'targetFat', 'splitId', 'equip',
                          'injury', 'mesoWeek', 'syncNutr', 'timeCrunch', 'deloadToday', 'lang',
-                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'updatedAt'
+                         'darkTheme', 'waterCups', 'waterDate', 'onboarded', 'role',
+                         'sleepHours', 'dayIdx', 'waterCupsByDate', 'customSwaps', 'extraDayExercises',
+                         'customFoods', 'coachMessages', 'coachTargetOverrides', 'challenges', 'reminders',
+                         'migratedLocal', 'updatedAt'
                        ]);
 
       allow delete: if isOwner(userId) && isValidId(userId);
@@ -174,7 +219,7 @@ service cloud.firestore {
                          ]) &&
                          incoming().keys().hasOnly([
                            'userId', 'dayName', 'splitId', 'dateISO', 'completedSets',
-                           'totalVolume', 'rir', 'pump', 'durationSec', 'muscles', 'createdAt', 'updatedAt'
+                           'totalVolume', 'rir', 'pump', 'durationSec', 'muscles', 'exercises', 'createdAt', 'updatedAt'
                          ]) &&
                          isValidWorkoutSession(incoming(), userId);
         allow update: if isOwner(userId) &&
@@ -184,7 +229,7 @@ service cloud.firestore {
                          isValidWorkoutSession(incoming(), userId) &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'dayName', 'splitId', 'dateISO', 'completedSets',
-                           'totalVolume', 'rir', 'pump', 'durationSec', 'muscles', 'updatedAt'
+                           'totalVolume', 'rir', 'pump', 'durationSec', 'muscles', 'exercises', 'updatedAt'
                          ]);
         allow delete: if isOwner(userId) && isValidId(workoutId);
       }
@@ -198,7 +243,8 @@ service cloud.firestore {
                            'userId', 'name', 'dateISO', 'cal', 'protein', 'carbs', 'fat', 'source', 'createdAt', 'updatedAt'
                          ]) &&
                          incoming().keys().hasOnly([
-                           'userId', 'name', 'dateISO', 'cal', 'protein', 'carbs', 'fat', 'source', 'createdAt', 'updatedAt'
+                           'userId', 'name', 'dateISO', 'cal', 'protein', 'carbs', 'fat', 'source',
+                           'meal', 'nameAr', 'nameEn', 'createdAt', 'updatedAt'
                          ]) &&
                          isValidMealLog(incoming(), userId);
         allow update: if isOwner(userId) &&
@@ -207,7 +253,8 @@ service cloud.firestore {
                          incoming().createdAt == existing().createdAt &&
                          isValidMealLog(incoming(), userId) &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'dateISO', 'cal', 'protein', 'carbs', 'fat', 'source', 'updatedAt'
+                           'name', 'dateISO', 'cal', 'protein', 'carbs', 'fat', 'source',
+                           'meal', 'nameAr', 'nameEn', 'updatedAt'
                          ]);
         allow delete: if isOwner(userId) && isValidId(mealId);
       }
@@ -285,7 +332,9 @@ service cloud.firestore {
                            'userId', 'splitId', 'dayIndex', 'name', 'sets', 'reps', 'createdAt', 'updatedAt'
                          ]) &&
                          incoming().keys().hasOnly([
-                           'userId', 'splitId', 'dayIndex', 'name', 'sets', 'reps', 'createdAt', 'updatedAt'
+                           'userId', 'splitId', 'dayIndex', 'name', 'sets', 'reps',
+                           'nameAr', 'nameEn', 'muscleGroup', 'equipment', 'difficulty',
+                           'shortVideoUrl', 'executionSteps', 'formCues', 'createdAt', 'updatedAt'
                          ]) &&
                          isValidCustomExercise(incoming(), userId);
         allow update: if isOwner(userId) &&
@@ -294,7 +343,9 @@ service cloud.firestore {
                          incoming().createdAt == existing().createdAt &&
                          isValidCustomExercise(incoming(), userId) &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'splitId', 'dayIndex', 'name', 'sets', 'reps', 'updatedAt'
+                           'splitId', 'dayIndex', 'name', 'sets', 'reps',
+                           'nameAr', 'nameEn', 'muscleGroup', 'equipment', 'difficulty',
+                           'shortVideoUrl', 'executionSteps', 'formCues', 'updatedAt'
                          ]);
         allow delete: if isOwner(userId) && isValidId(customId);
       }

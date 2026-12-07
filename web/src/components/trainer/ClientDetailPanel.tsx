@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Dumbbell, Flame, RefreshCw, Scale, Scissors, Send, Trash2, X, Zap } from 'lucide-react';
+import { Check, Dumbbell, Flame, RefreshCw, Scale, Scissors, Send, Trash2, X, Zap } from 'lucide-react';
 import { SPLITS } from '@/data/splits';
 import { useI18n } from '@/hooks/useI18n';
 import { useAppStore } from '@/stores/useAppStore';
@@ -235,7 +235,7 @@ export function ClientDetailPanel({ client, messages }: ClientDetailPanelProps) 
                     updateCoachClient(client.id, { workoutDoneToday: !client.workoutDoneToday })
                   }
                 >
-                  ✓ / ✕
+                  {client.workoutDoneToday ? <X size={13} /> : <Check size={13} />}
                 </button>
               </div>
             </div>
@@ -254,7 +254,7 @@ export function ClientDetailPanel({ client, messages }: ClientDetailPanelProps) 
                     updateCoachClient(client.id, { mealsLoggedToday: !client.mealsLoggedToday })
                   }
                 >
-                  ✓ / ✕
+                  {client.mealsLoggedToday ? <X size={13} /> : <Check size={13} />}
                 </button>
               </div>
             </div>

@@ -66,6 +66,8 @@ function sampleUserProfile(uid, ts) {
     waterCups: 4,
     waterDate: "2026-11-21",
     onboarded: true,
+    plan: "free",
+    role: "trainee",
     createdAt: ts,
     updatedAt: ts,
   };
@@ -81,22 +83,39 @@ test("Unauthenticated user cannot read or write any user profile or subcollectio
   await assertFails(unauth.collection("users").doc(ALICE_UID).collection("meals").get());
 });
 
-test("Owner can create, update (partial), and read UserProfile; cross-user and ghost fields fail", async () => {
+test("Owner can create, update (partial), and read UserProfile; plan is locked to free; cross-user and ghost fields fail", async () => {
   const alice = testEnv.authenticatedContext(ALICE_UID).firestore();
   const bob = testEnv.authenticatedContext(BOB_UID).firestore();
   const created = new Date(Date.now() - 10000);
+
+  // Creating with non-free plan fails
+  await assertFails(
+    alice.collection("users").doc(ALICE_UID).set({
+      ...sampleUserProfile(ALICE_UID, created),
+      plan: "pro",
+    })
+  );
 
   await assertSucceeds(
     alice.collection("users").doc(ALICE_UID).set(sampleUserProfile(ALICE_UID, created))
   );
   await assertSucceeds(alice.collection("users").doc(ALICE_UID).get());
 
-  // Partial update succeeds while preserving createdAt
+  // Partial update succeeds while preserving createdAt and plan
   await assertSucceeds(
     alice.collection("users").doc(ALICE_UID).update({
       waterCups: 6,
       injury: "shoulder",
+      role: "coach",
       updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Client cannot modify plan field
+  await assertFails(
+    alice.collection("users").doc(ALICE_UID).update({
+      plan: "pro",
+      updatedAt: new Date(Date.now() - 500),
     })
   );
 

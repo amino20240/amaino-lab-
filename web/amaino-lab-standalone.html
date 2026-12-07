@@ -117,6 +117,13 @@
     .sync-dot.warn { background: var(--amber); }
     .sync-dot.err { background: var(--coral); }
     .sync-dot.local { background: var(--muted); }
+    .sync-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap;
+      padding: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
+      background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-sm); font-size: 13px;
+    }
+    .sync-banner.warn { border-color: rgba(255, 184, 107, 0.5); }
+    .sync-banner.err { border-color: rgba(255, 92, 122, 0.55); }
     .icon-btn {
       background: var(--surface-var); border: 1px solid var(--outline); color: var(--text);
       border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: 12px; font-weight: 700;
@@ -500,6 +507,14 @@
 <script>
 (() => {
   'use strict';
+
+  // ============================================================
+  // Supabase Configuration (Edit URL & anonKey here only — hidden from UI)
+  // ============================================================
+  const SUPABASE_CONFIG = {
+    url: 'https://YOUR_PROJECT_ID.supabase.co',
+    anonKey: 'YOUR_SUPABASE_ANON_KEY'
+  };
 
   const STORAGE_KEY = 'amaino_lab_standalone_v8';
   const todayISO = () => {
@@ -907,7 +922,11 @@
       scanBarcode: 'مسح باركود 622...', addCustomFood: '+ أكلة مخصصة', budgetBtn: 'خطة الميزانية', labelBtn: 'تحليل ملصق',
       coachBanner: 'لوحة إدارة المتدربين (المدرب)',
       authTitle: 'الحساب والمزامنة السحابية', profileTitle: 'ملف المتدرب والأهداف', remindersTitle: 'التذكيرات الذكية و PWA',
-      save: 'حفظ', close: 'إغلاق', cancel: 'إلغاء'
+      planLabel: 'الخطة', planFree: 'مجانية (Free)', planPro: 'احترافية (Pro)', planCoach: 'مدرب (Coach)',
+      syncLoading: 'جاري تحميل بياناتك السحابية...', syncSaving: 'جاري الحفظ في السحابة...',
+      syncSynced: 'متصل ومتزامن', syncOffline: 'غير متصل بالإنترنت — محفوظ محلياً وسيتم المزامنة تلقائياً',
+      syncError: 'تعذرت المزامنة السحابية', retrySync: 'إعادة المحاولة',
+      save: 'حفظ', close: 'إلغاء', cancel: 'إلغاء'
     },
     en: {
       brandSub: 'Automated Performance OS',
@@ -934,6 +953,10 @@
       scanBarcode: 'Barcode 622...', addCustomFood: '+ Custom Food', budgetBtn: 'Budget Plan', labelBtn: 'Label Scan',
       coachBanner: 'Trainer Dashboard — Client OS',
       authTitle: 'Account & Cloud Sync', profileTitle: 'Athlete Profile & Targets', remindersTitle: 'Smart Reminders & PWA',
+      planLabel: 'Plan', planFree: 'Free', planPro: 'Pro', planCoach: 'Coach',
+      syncLoading: 'Loading cloud data...', syncSaving: 'Saving to cloud...',
+      syncSynced: 'Cloud Synced', syncOffline: 'Offline — saved locally & will sync automatically',
+      syncError: 'Cloud sync error', retrySync: 'Retry',
       save: 'Save', close: 'Close', cancel: 'Cancel'
     }
   };
@@ -962,17 +985,25 @@
     }
   ];
 
+  const PENDING_OPS_KEY = 'amaino_pending_ops_v2';
+  const OWNER_UID_KEY = 'amaino_last_owner_uid';
+
   const DEFAULT_STATE = {
     lang: 'ar',
     theme: 'dark',
     tab: 'home',
     role: 'trainee',
+    plan: 'free',
     planSubTab: 'routine',
     profile: { name: 'كريم طارق', age: 27, gender: 'male', weightKg: 82, heightCm: 178, activity: 1.55, goal: 'cut', sleepHours: 7.5 },
     splitId: 'ul4',
     dayIdx: 0,
     mesoWeek: 1,
     injury: 'none',
+    equip: 'all',
+    syncNutr: true,
+    timeCrunch: false,
+    deloadToday: false,
     customSwaps: {},
     customExercises: [],
     extraDayExercises: {},
@@ -982,15 +1013,15 @@
       { id: 'w2', date: '2026-11-21', splitId: 'ul4', dayName: 'سفلي A', totalVolumeKg: 5940, durationMin: 58, exercises: [{ id: 'squat', sets: [{ kg: 90, reps: 8, done: true }, { kg: 95, reps: 8, done: true }, { kg: 100, reps: 6, done: true }] }] }
     ],
     foodLogs: [
-      { id: 'f1', date: todayISO(), meal: 'breakfast', nameAr: 'فول بالزيت الحار والليمون (200جم)', nameEn: 'Foul w/ Flaxseed Oil', cal: 270, p: 16, c: 38, f: 6 },
-      { id: 'f2', date: todayISO(), meal: 'lunch', nameAr: 'صدر دجاج مشوي (150جم)', nameEn: 'Grilled Chicken Breast (150g)', cal: 248, p: 46, c: 0, f: 5 }
+      { id: 'f1', date: todayISO(), meal: 'breakfast', nameAr: 'فول بالزيت الحار والليمون (200جم)', nameEn: 'Foul w/ Flaxseed Oil', cal: 270, p: 16, c: 38, f: 6, source: 'preset' },
+      { id: 'f2', date: todayISO(), meal: 'lunch', nameAr: 'صدر دجاج مشوي (150جم)', nameEn: 'Grilled Chicken Breast (150g)', cal: 248, p: 46, c: 0, f: 5, source: 'preset' }
     ],
     customFoods: [],
     waterCupsByDate: { [todayISO()]: 5 },
     bodyLogs: [
-      { date: '2026-11-05', weightKg: 84.2, waistCm: 91, chestCm: 104, armCm: 38.5 },
-      { date: '2026-11-15', weightKg: 83.1, waistCm: 89.5, chestCm: 104.5, armCm: 38.8 },
-      { date: todayISO(), weightKg: 82.0, waistCm: 88.2, chestCm: 105, armCm: 39.0 }
+      { id: 'bl_2026-11-05', date: '2026-11-05', weightKg: 84.2, waistCm: 91, chestCm: 104, armCm: 38.5 },
+      { id: 'bl_2026-11-15', date: '2026-11-15', weightKg: 83.1, waistCm: 89.5, chestCm: 104.5, armCm: 38.8 },
+      { id: 'bl_' + todayISO(), date: todayISO(), weightKg: 82.0, waistCm: 88.2, chestCm: 105, armCm: 39.0 }
     ],
     progressPhotos: { before: '', after: '' },
     coachMessages: [
@@ -1003,18 +1034,22 @@
       { role: 'bot', text: 'أهلاً بك في Amaino Lab! اسألني عن برنامجك، التغذية المصرية، أو استشفاء عضلاتك اليوم.' }
     ],
     reminders: { enabled: false, workoutTime: '18:00', waterEveryHours: 2, mealTime: '14:00', lastWaterAt: 0 },
-    cloud: { supabaseUrl: 'https://vohjtfwqyhplldywwixy.supabase.co', supabaseAnon: '', email: '', phone: '', userId: '', authProvider: '', geminiKey: '' },
+    cloud: { email: '', userId: '', authProvider: '', plan: 'free' },
     challenges: { noSugar: 5, steps10k: 4, proteinHit: 6 },
     onboardingDone: false
   };
 
   function mergeLoadedState(parsed) {
+    const safeRole = parsed.role === 'coach' ? 'coach' : 'trainee';
+    const safePlan = ['free', 'pro', 'coach'].includes(parsed.plan) ? parsed.plan : 'free';
     return {
       ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
       ...parsed,
+      role: safeRole,
+      plan: safePlan,
       profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
       reminders: { ...DEFAULT_STATE.reminders, ...(parsed.reminders || {}) },
-      cloud: { ...DEFAULT_STATE.cloud, ...(parsed.cloud || {}) },
+      cloud: { ...DEFAULT_STATE.cloud, ...(parsed.cloud || {}), plan: safePlan },
       challenges: { ...DEFAULT_STATE.challenges, ...(parsed.challenges || {}) },
       progressPhotos: { ...DEFAULT_STATE.progressPhotos, ...(parsed.progressPhotos || {}) },
       extraDayExercises: parsed.extraDayExercises || {},
@@ -1039,6 +1074,7 @@
     defaultRestSec: 90,
     restTimerId: null,
     workoutActive: false,
+    inWorkoutScreen: false,
     workoutMode: 'routine',
     emptyExerciseIds: [],
     workoutTimerId: null,
@@ -1075,23 +1111,23 @@
     bcTimer: null,
     lastPoseTs: 0,
     modal: null, // null | { type, data }
+    cloudSync: {
+      status: 'local', // 'local' | 'loading' | 'saving' | 'synced' | 'offline' | 'error'
+      pendingCount: 0,
+      error: '',
+      lastSyncedAt: 0,
+      online: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
+      migrating: false
+    },
     auth: {
-      tab: 'email',
-      emailMode: 'signin',
+      emailMode: 'signin', // 'signin' | 'signup' | 'reset'
       role: 'trainee',
-      countryCode: '+20',
-      phoneInput: '',
-      sentPhone: '',
       emailInput: '',
       passInput: '',
       fullNameInput: '',
-      pendingConfirmEmail: '',
-      emailOtpSent: false,
-      cooldown: 0,
-      cooldownTimerId: null,
       busy: false,
       authError: '',
-      showConfig: false
+      authInfo: ''
     },
     pose: {
       exercise: 'squat',
@@ -1473,193 +1509,944 @@
     return poseLandmarkerInstance;
   }
 
-  let supabaseClient = null;
-  let supabaseAuthUnsub = null;
-
-  function applySupabaseSession(session) {
-    if (session && session.user) {
-      const u = session.user;
-      state.cloud.userId = u.id;
-      if (u.email) state.cloud.email = u.email;
-      if (u.phone) state.cloud.phone = u.phone;
-      state.cloud.authProvider = u.app_metadata?.provider || (u.phone ? 'phone' : 'email');
-      if (u.user_metadata?.role === 'coach' || u.user_metadata?.role === 'trainee') {
-        state.role = u.user_metadata.role;
-      }
-      if (u.user_metadata?.full_name && state.profile.name === DEFAULT_STATE.profile.name) {
-        state.profile.name = u.user_metadata.full_name;
-      }
-      saveState();
-    } else if (!session) {
-      state.cloud.userId = '';
-      state.cloud.authProvider = '';
-      saveState();
-    }
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
   }
 
-  function attachSupabaseAuthListener(sb) {
-    if (!sb?.auth?.onAuthStateChange) return;
-    if (supabaseAuthUnsub) {
-      try { supabaseAuthUnsub.unsubscribe(); } catch {}
-      supabaseAuthUnsub = null;
-    }
-    const { data } = sb.auth.onAuthStateChange((event, session) => {
-      applySupabaseSession(session);
-      if (event === 'SIGNED_IN' && session?.user) {
-        ui.auth.authError = '';
-        ui.auth.busy = false;
-        ui.auth.pendingConfirmEmail = '';
-        ui.auth.emailOtpSent = false;
-        ui.auth.sentPhone = '';
-        if (ui.modal?.type === 'auth') renderModal();
-        render();
-        showToast(state.lang === 'ar' ? 'تم تسجيل الدخول والتحقق بنجاح!' : 'Signed in & verified!');
-      } else if (event === 'SIGNED_OUT') {
-        if (ui.modal?.type === 'auth') renderModal();
-        render();
-      }
-    });
-    supabaseAuthUnsub = data?.subscription || null;
+  function clampNum(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Number(n.toFixed(2))));
   }
 
-  async function getSupabase() {
-    if (supabaseClient) return supabaseClient;
-    if (!state.cloud.supabaseUrl || !state.cloud.supabaseAnon) return null;
+  function sanitizeDocId(id, prefix = 'doc') {
+    const clean = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+    return clean || `${prefix}_${Date.now()}`;
+  }
+
+  function normalizeGoal(g) {
+    if (g === 'bulk' || g === 'cut') return g;
+    return 'maint';
+  }
+
+  function validateProfileInputs(raw) {
+    const ar = state.lang === 'ar';
+    const name = String(raw.name || '').trim();
+    const age = Number(raw.age);
+    const weightKg = Number(raw.weightKg);
+    const heightCm = Number(raw.heightCm);
+    const sleepHours = raw.sleepHours === undefined ? 7.5 : Number(raw.sleepHours);
+    if (!name || name.length > 80) return { ok: false, error: ar ? 'الاسم مطلوب (من 1 إلى 80 حرف).' : 'Name must be 1 to 80 characters.' };
+    if (!Number.isFinite(age) || age < 13 || age > 100) return { ok: false, error: ar ? 'العمر يجب أن يكون بين 13 و 100 سنة.' : 'Age must be between 13 and 100.' };
+    if (!Number.isFinite(weightKg) || weightKg < 25 || weightKg > 300) return { ok: false, error: ar ? 'الوزن يجب أن يكون بين 25 و 300 كجم.' : 'Weight must be between 25 and 300 kg.' };
+    if (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250) return { ok: false, error: ar ? 'الطول يجب أن يكون بين 100 و 250 سم.' : 'Height must be between 100 and 250 cm.' };
+    if (!Number.isFinite(sleepHours) || sleepHours < 0 || sleepHours > 24) return { ok: false, error: ar ? 'ساعات النوم يجب أن تكون بين 0 و 24.' : 'Sleep hours must be between 0 and 24.' };
+    return {
+      ok: true,
+      data: {
+        name,
+        age: Math.round(age),
+        weightKg: Number(weightKg.toFixed(1)),
+        heightCm: Number(heightCm.toFixed(1)),
+        sleepHours: Number(sleepHours.toFixed(1)),
+        goal: normalizeGoal(raw.goal)
+      }
+    };
+  }
+
+  function validateBodyLogInputs(wRaw, waistRaw) {
+    const ar = state.lang === 'ar';
+    const weightKg = Number(wRaw);
+    const waistCm = Number(waistRaw);
+    if (!Number.isFinite(weightKg) || weightKg < 25 || weightKg > 300) return { ok: false, error: ar ? 'الوزن يجب أن يكون بين 25 و 300 كجم.' : 'Weight must be between 25 and 300 kg.' };
+    if (!Number.isFinite(waistCm) || waistCm < 30 || waistCm > 300) return { ok: false, error: ar ? 'محيط الوسط يجب أن يكون بين 30 و 300 سم.' : 'Waist must be between 30 and 300 cm.' };
+    return { ok: true, weightKg: Number(weightKg.toFixed(1)), waistCm: Number(waistCm.toFixed(1)) };
+  }
+
+  function validateMealInputs(raw) {
+    const ar = state.lang === 'ar';
+    const name = String(raw.name || '').trim();
+    const cal = Number(raw.cal);
+    const p = Number(raw.p);
+    const c = Number(raw.c);
+    const f = Number(raw.f);
+    if (!name || name.length > 120) return { ok: false, error: ar ? 'اسم الوجبة مطلوب (حتى 120 حرف).' : 'Food name must be 1 to 120 characters.' };
+    if (!Number.isFinite(cal) || cal < 0 || cal > 10000) return { ok: false, error: ar ? 'السعرات يجب أن تكون بين 0 و 10000.' : 'Calories must be between 0 and 10000.' };
+    if (!Number.isFinite(p) || p < 0 || p > 1000) return { ok: false, error: ar ? 'البروتين يجب أن يكون بين 0 و 1000 جم.' : 'Protein must be between 0 and 1000 g.' };
+    if (!Number.isFinite(c) || c < 0 || c > 2000) return { ok: false, error: ar ? 'الكارب يجب أن يكون بين 0 و 2000 جم.' : 'Carbs must be between 0 and 2000 g.' };
+    if (!Number.isFinite(f) || f < 0 || f > 1000) return { ok: false, error: ar ? 'الدهون يجب أن تكون بين 0 و 1000 جم.' : 'Fat must be between 0 and 1000 g.' };
+    return { ok: true, name, cal: Math.round(cal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+  }
+
+  function validateSetInput(field, raw) {
+    if (String(raw).trim() === '') return { ok: true, value: '' };
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return { ok: true, value: 0 };
+    if (field === 'kg') return { ok: true, value: Math.min(1000, Number(n.toFixed(1))) };
+    return { ok: true, value: Math.min(200, Math.round(n)) };
+  }
+
+  function validateClientInputs(raw) {
+    const ar = state.lang === 'ar';
+    const name = String(raw.name || '').trim();
+    const w = Number(raw.weightKg);
+    const cal = Number(raw.targetCalories);
+    const p = raw.targetProtein === undefined ? 165 : Number(raw.targetProtein);
+    const c = raw.targetCarbs === undefined ? 240 : Number(raw.targetCarbs);
+    const f = raw.targetFat === undefined ? 65 : Number(raw.targetFat);
+    const notes = String(raw.coachNotes || '').slice(0, 300);
+    if (!name || name.length > 80) return { ok: false, error: ar ? 'اسم المتدرب مطلوب (حتى 80 حرف).' : 'Client name must be 1 to 80 characters.' };
+    if (!Number.isFinite(w) || w < 25 || w > 300) return { ok: false, error: ar ? 'وزن المتدرب يجب أن يكون بين 25 و 300 كجم.' : 'Weight must be between 25 and 300 kg.' };
+    if (!Number.isFinite(cal) || cal < 800 || cal > 8000) return { ok: false, error: ar ? 'السعرات المستهدفة يجب أن تكون بين 800 و 8000.' : 'Target kcal must be between 800 and 8000.' };
+    if (!Number.isFinite(p) || p < 20 || p > 500 || !Number.isFinite(c) || c < 20 || c > 1000 || !Number.isFinite(f) || f < 10 || f > 300) {
+      return { ok: false, error: ar ? 'قيم الماكروز خارج النطاق المنطقي.' : 'Macro targets are out of range.' };
+    }
+    return { ok: true, name, weightKg: Number(w.toFixed(1)), targetCalories: Math.round(cal), targetProtein: Math.round(p), targetCarbs: Math.round(c), targetFat: Math.round(f), coachNotes: notes };
+  }
+
+  function validateExerciseInputs(raw) {
+    const ar = state.lang === 'ar';
+    const nameAr = String(raw.nameAr || '').trim();
+    const nameEn = String(raw.nameEn || nameAr).trim();
+    const vid = String(raw.shortVideoUrl || '').trim();
+    if (!nameAr || nameAr.length > 100) return { ok: false, error: ar ? 'اسم التمرين مطلوب (1 إلى 100 حرف).' : 'Exercise name must be 1 to 100 characters.' };
+    if (nameEn.length > 100) return { ok: false, error: ar ? 'الاسم الإنجليزي أطول من 100 حرف.' : 'English name exceeds 100 characters.' };
+    if (vid.length > 300) return { ok: false, error: ar ? 'رابط الفيديو طويل جداً (الحد الأقصى 300 حرف).' : 'Video URL exceeds 300 characters.' };
+    return {
+      ok: true,
+      nameAr,
+      nameEn: nameEn || nameAr,
+      shortVideoUrl: vid,
+      executionSteps: (raw.steps || []).map((s) => String(s).trim()).filter(Boolean).slice(0, 15),
+      formCues: (raw.cues || []).map((s) => String(s).trim()).filter(Boolean).slice(0, 15)
+    };
+  }
+
+  // Supabase Auth + PostgreSQL RLS Cloud Sync Engine (@supabase/supabase-js v2 ESM)
+  const SB_ESM_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  let sbClient = null;
+  let sbAuthSub = null;
+  let sbRealtimeChan = null;
+  let sbActiveUid = '';
+  let profileSyncTimer = null;
+
+  function hasValidSupabaseConfig() {
+    const url = String(SUPABASE_CONFIG?.url || '').trim();
+    const key = String(SUPABASE_CONFIG?.anonKey || '').trim();
+    return Boolean(
+      url &&
+      key &&
+      url.startsWith('https://') &&
+      !url.includes('YOUR_PROJECT_ID') &&
+      !key.includes('YOUR_SUPABASE_ANON_KEY')
+    );
+  }
+
+  async function getSupabaseClient() {
+    if (!hasValidSupabaseConfig()) return null;
+    if (sbClient) return sbClient;
     try {
-      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-      supabaseClient = createClient(state.cloud.supabaseUrl.trim(), state.cloud.supabaseAnon.trim(), {
+      const { createClient } = await import(SB_ESM_URL);
+      sbClient = createClient(SUPABASE_CONFIG.url.trim(), SUPABASE_CONFIG.anonKey.trim(), {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true
         }
       });
-      attachSupabaseAuthListener(supabaseClient);
-      return supabaseClient;
-    } catch {
+      return sbClient;
+    } catch (err) {
+      setSyncState('error', mapSupabaseError(err));
       return null;
     }
   }
 
-  async function initSupabaseAuth() {
+  function mapSupabaseError(err, ar = state.lang === 'ar') {
+    const code = String(err?.code || err?.status || '').toLowerCase();
+    const msg = String(err?.message || err?.error_description || '').trim();
+    const low = msg.toLowerCase();
+    if (low.includes('invalid login credentials') || low.includes('invalid_credentials')) {
+      return ar ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Invalid email or password.';
+    }
+    if (low.includes('user already registered') || low.includes('already been registered')) {
+      return ar ? 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.' : 'Email is already registered. Try signing in.';
+    }
+    if (low.includes('password should be at least') || low.includes('weak_password')) {
+      return ar ? 'كلمة المرور ضعيفة — استخدم 6 أحرف على الأقل.' : 'Weak password — use at least 6 characters.';
+    }
+    if (low.includes('invalid email') || low.includes('unable to validate email')) {
+      return ar ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Invalid email format.';
+    }
+    if (low.includes('email not confirmed')) {
+      return ar ? 'تحقق من بريدك الإلكتروني لتأكيد الحساب أولاً.' : 'Please confirm your email address first.';
+    }
+    if (low.includes('rate limit') || code === '429') {
+      return ar ? 'محاولات كثيرة متتالية — انتظر قليلاً ثم أعد المحاولة.' : 'Too many attempts — wait a moment and retry.';
+    }
+    if (low.includes('failed to fetch') || low.includes('network') || low.includes('offline')) {
+      return ar ? 'تعذر الاتصال بالسحابة — تأكد من الإنترنت.' : 'Network unavailable — check your connection.';
+    }
+    if (code === '42501' || low.includes('row-level security') || low.includes('permission denied')) {
+      return ar ? 'تم رفض العملية لعدم توافق الصلاحيات (RLS).' : 'Permission denied by Row Level Security policy.';
+    }
+    return msg || (ar ? 'حدث خطأ أثناء الاتصال بالسحابة.' : 'Cloud connection error.');
+  }
+
+  function setSyncState(status, error = '') {
+    ui.cloudSync.status = status;
+    ui.cloudSync.error = error;
+    if (status === 'synced') ui.cloudSync.lastSyncedAt = Date.now();
+    const dot = document.querySelector('.sync-dot');
+    if (dot) {
+      const cls = !state.cloud.userId ? 'local'
+        : (!ui.cloudSync.online || status === 'offline' || status === 'saving' || status === 'loading') ? 'warn'
+        : status === 'error' ? 'err'
+        : 'ok';
+      dot.className = `sync-dot ${cls}`;
+    }
+  }
+
+  function loadPendingOps(uid) {
     try {
-      const urlParams = new URLSearchParams(window.location.search || '');
-      const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-      const errDesc = urlParams.get('error_description') || hashParams.get('error_description');
-      if (errDesc) {
-        ui.auth.authError = decodeURIComponent(errDesc.replace(/\+/g, ' '));
-        showToast(ui.auth.authError);
-      }
+      const raw = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || '{}');
+      return Array.isArray(raw[uid]) ? raw[uid] : [];
+    } catch { return []; }
+  }
+
+  function savePendingOps(uid, ops) {
+    if (!uid) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || '{}');
+      all[uid] = ops.slice(-60);
+      localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(all));
+      ui.cloudSync.pendingCount = all[uid].length;
     } catch {}
-    const sb = await getSupabase();
-    if (!sb) return;
+  }
+
+  function enqueuePendingOp(uid, op) {
+    if (!uid) return;
+    const ops = loadPendingOps(uid);
+    const key = `${op.table}_${op.recordId || 'profile'}`;
+    const next = ops.filter((x) => `${x.table}_${x.recordId || 'profile'}` !== key);
+    next.push(op);
+    savePendingOps(uid, next);
+  }
+
+  function clearPendingOps(uid) {
+    if (!uid) return;
+    savePendingOps(uid, []);
+  }
+
+  function buildProfileRow(uid) {
+    const p = state.profile || DEFAULT_STATE.profile;
+    const eff = calculateMifflinMacros({ ...p, goal: normalizeGoal(p.goal) });
+    const today = todayISO();
+    const todayCups = clampInt((state.waterCupsByDate || {})[today] || 0, 0, 20, 0);
+    const cleanWaterMap = {};
+    Object.entries(state.waterCupsByDate || {}).slice(-30).forEach(([d, c]) => {
+      if (String(d).length === 10) cleanWaterMap[String(d)] = clampInt(c, 0, 20, 0);
+    });
+    const cleanMessages = (state.coachMessages || []).slice(-150).map((m) => ({
+      id: sanitizeDocId(m.id, 'm'),
+      sender: m.sender === 'coach' ? 'coach' : 'trainee',
+      text: String(m.text || '').slice(0, 500),
+      at: String(m.at || '').slice(0, 20)
+    }));
+
+    return {
+      id: uid,
+      email: String(state.cloud.email || '').slice(0, 120),
+      full_name: String(p.name || DEFAULT_STATE.profile.name).trim().slice(0, 80) || 'Athlete',
+      role: state.role === 'coach' ? 'coach' : 'trainee',
+      sex: p.gender === 'female' ? 'f' : 'm',
+      age: clampInt(p.age, 13, 100, 27),
+      weight_kg: clampNum(p.weightKg, 25, 300, 82),
+      height_cm: clampNum(p.heightCm, 100, 250, 178),
+      goal: normalizeGoal(p.goal),
+      act_multiplier: clampNum(p.activity, 1.2, 2.2, 1.55),
+      target_kcal: clampInt(eff.calories, 800, 8000, 2300),
+      target_protein: clampInt(eff.protein, 20, 500, 165),
+      target_carbs: clampInt(eff.carbs, 20, 1000, 220),
+      target_fat: clampInt(eff.fat, 10, 300, 65),
+      split_id: ['ul4', 'ppl6', 'fb3', 'home3'].includes(state.splitId) ? state.splitId : 'ul4',
+      equip: ['all', 'db', 'bw'].includes(state.equip) ? state.equip : 'all',
+      injury: ['none', 'shoulder', 'back', 'knee'].includes(state.injury) ? state.injury : 'none',
+      meso_week: clampInt(state.mesoWeek, 1, 8, 1),
+      sync_nutr: state.syncNutr !== false,
+      time_crunch: Boolean(state.timeCrunch),
+      deload_today: Boolean(state.deloadToday),
+      lang: state.lang === 'en' ? 'en' : 'ar',
+      dark_theme: state.theme !== 'light',
+      water_cups: todayCups,
+      water_date: today,
+      onboarded: Boolean(state.onboardingDone),
+      sleep_hours: clampNum(p.sleepHours, 0, 24, 7.5),
+      day_idx: clampInt(state.dayIdx, 0, 10, 0),
+      water_cups_by_date: cleanWaterMap,
+      custom_swaps: state.customSwaps || {},
+      extra_day_exercises: state.extraDayExercises || {},
+      coach_messages_local: cleanMessages,
+      coach_target_overrides: (state.coachTargetOverrides && Number(state.coachTargetOverrides.calories) > 0)
+        ? {
+            calories: clampInt(state.coachTargetOverrides.calories, 800, 8000, 2300),
+            protein: clampInt(state.coachTargetOverrides.protein, 20, 500, 165),
+            carbs: clampInt(state.coachTargetOverrides.carbs, 20, 1000, 220),
+            fat: clampInt(state.coachTargetOverrides.fat, 10, 300, 65)
+          }
+        : null,
+      challenges: {
+        noSugar: clampInt(state.challenges?.noSugar, 0, 30, 0),
+        steps10k: clampInt(state.challenges?.steps10k, 0, 30, 0),
+        proteinHit: clampInt(state.challenges?.proteinHit, 0, 30, 0)
+      },
+      reminders: {
+        enabled: Boolean(state.reminders?.enabled),
+        workoutTime: String(state.reminders?.workoutTime || '18:00').slice(0, 10),
+        mealTime: String(state.reminders?.mealTime || '14:00').slice(0, 10),
+        waterEveryHours: clampInt(state.reminders?.waterEveryHours, 1, 12, 2)
+      },
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildWorkoutRow(w, uid) {
+    const exercises = (w.exercises || []).slice(0, 30).map((ex) => ({
+      id: String(ex.id || 'ex').slice(0, 60),
+      sets: (ex.sets || []).slice(0, 20).map((s) => ({
+        kg: clampNum(s.kg, 0, 1000, 0),
+        reps: clampInt(s.reps, 0, 200, 0),
+        done: Boolean(s.done)
+      }))
+    }));
+    const setsCount = exercises.reduce((sum, ex) => sum + (ex.sets?.length || 0), 0);
+    const musclesSet = new Set();
+    exercises.forEach((ex) => {
+      const info = getExerciseInfo(ex.id);
+      if (info?.muscle_group) musclesSet.add(String(info.muscle_group).slice(0, 30));
+    });
+    const dIso = String(w.date || todayISO()).slice(0, 10);
+    const tsVal = Number(w.ts) || Date.parse(dIso) || Date.now();
+    return {
+      id: sanitizeDocId(w.id, 'w'),
+      user_id: uid,
+      ts: tsVal,
+      date_iso: dIso,
+      day_name: String(w.dayName || 'Workout').slice(0, 100),
+      split_id: String(w.splitId || state.splitId || 'ul4').slice(0, 30),
+      completed_sets: clampInt(setsCount, 0, 200, 0),
+      total_volume: clampNum(w.totalVolumeKg, 0, 500000, 0),
+      rir: clampInt(w.rir, 0, 5, 2),
+      pump: ['low', 'good', 'pain'].includes(w.pump) ? w.pump : 'good',
+      duration_sec: clampInt((Number(w.durationMin) || 30) * 60, 0, 36000, 1800),
+      muscles: Array.from(musclesSet).slice(0, 10),
+      exercise_logs: exercises,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildMealRow(m, uid) {
+    const validSrc = ['manual', 'preset', 'scanner', 'barcode', 'ai_cam', 'ai_label', 'budget', 'custom', 'auto'];
+    const validSlots = ['breakfast', 'lunch', 'dinner', 'snack'];
+    const arName = String(m.nameAr || m.nameEn || 'Meal').trim().slice(0, 120) || 'Meal';
+    const enName = String(m.nameEn || m.nameAr || 'Meal').trim().slice(0, 120) || 'Meal';
+    return {
+      id: sanitizeDocId(m.id, 'fl'),
+      user_id: uid,
+      date_iso: String(m.date || todayISO()).slice(0, 10),
+      name: (state.lang === 'ar' ? arName : enName).slice(0, 120),
+      name_ar: arName,
+      name_en: enName,
+      cal: clampInt(m.cal, 0, 10000, 0),
+      protein: clampInt(m.p, 0, 1000, 0),
+      carbs: clampInt(m.c, 0, 2000, 0),
+      fat: clampInt(m.f, 0, 1000, 0),
+      meal_type: validSlots.includes(m.meal) ? m.meal : 'lunch',
+      servings: 1,
+      barcode: String(m.barcode || '').slice(0, 32),
+      source: validSrc.includes(m.source) ? m.source : 'manual',
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildCustomFoodRow(f, uid) {
+    return {
+      id: sanitizeDocId(f.id, 'cf'),
+      user_id: uid,
+      name_ar: String(f.ar || f.en || 'Custom Food').slice(0, 120),
+      name_en: String(f.en || f.ar || 'Custom Food').slice(0, 120),
+      serving_label: '100g',
+      cal: clampInt(f.cal, 0, 10000, 200),
+      protein: clampInt(f.p, 0, 1000, 10),
+      carbs: clampInt(f.c, 0, 2000, 20),
+      fat: clampInt(f.f, 0, 1000, 6),
+      cost_egp: clampInt(f.cost, 0, 5000, 20),
+      barcode: String(f.barcode || '').slice(0, 32),
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildBodyLogRow(b, uid) {
+    return {
+      id: sanitizeDocId(b.id || `bl_${b.date || todayISO()}`, 'bl'),
+      user_id: uid,
+      date_iso: String(b.date || todayISO()).slice(0, 10),
+      weight_kg: clampNum(b.weightKg, 25, 300, 75),
+      waist_cm: b.waistCm !== undefined ? clampNum(b.waistCm, 0, 300, 85) : null,
+      chest_cm: b.chestCm !== undefined ? clampNum(b.chestCm, 0, 300, 100) : null,
+      arm_cm: b.armCm !== undefined ? clampNum(b.armCm, 0, 150, 36) : null,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildCustomExRow(ex, uid) {
+    return {
+      id: sanitizeDocId(ex.id, 'cex'),
+      user_id: uid,
+      split_id: String(ex.splitId || state.splitId || 'ul4').slice(0, 30),
+      day_index: clampInt(ex.dayIndex, 0, 10, state.dayIdx || 0),
+      name: String(ex.name_ar || ex.name_en || 'Custom').trim().slice(0, 100),
+      name_ar: String(ex.name_ar || ex.name_en || 'Custom').trim().slice(0, 100),
+      name_en: String(ex.name_en || ex.name_ar || 'Custom').trim().slice(0, 100),
+      muscle_group: String(ex.muscle_group || 'Full Body').slice(0, 40),
+      equipment: String(ex.equipment || 'Bodyweight').slice(0, 40),
+      difficulty: String(ex.difficulty || 'Intermediate').slice(0, 30),
+      short_video_url: String(ex.short_video_url || '').slice(0, 300),
+      execution_steps: (ex.execution_steps || []).slice(0, 15).map((s) => String(s).slice(0, 200)),
+      form_cues: (ex.form_cues || []).slice(0, 15).map((s) => String(s).slice(0, 200)),
+      sets: clampInt(ex.sets, 1, 12, 3),
+      reps: String(ex.reps || '10').slice(0, 30),
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function buildCoachClientRow(c, uid) {
+    return {
+      id: sanitizeDocId(c.id, 'cli'),
+      coach_id: uid,
+      name: String(c.name || 'Client').trim().slice(0, 80),
+      goal: ['bulk', 'cut', 'maint'].includes(c.goal) ? c.goal : 'cut',
+      target_kcal: clampInt(c.targetCalories, 800, 8000, 2400),
+      target_protein: clampInt(c.targetProtein, 20, 500, 165),
+      target_carbs: clampInt(c.targetCarbs, 20, 1000, 240),
+      target_fat: clampInt(c.targetFat, 10, 300, 65),
+      split_id: ['ul4', 'ppl6', 'fb3', 'home3'].includes(c.assignedSplitId) ? c.assignedSplitId : 'ul4',
+      notes: String(c.coachNotes || '').slice(0, 300),
+      current_weight_kg: clampNum(c.weightKg, 25, 300, 80),
+      start_weight_kg: clampNum(c.weightKg, 25, 300, 80),
+      weight_history: Array.isArray(c.weightHistory) ? c.weightHistory.slice(-30) : [],
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function stopRealtimeSync() {
+    if (sbRealtimeChan && sbClient) {
+      try { sbClient.removeChannel(sbRealtimeChan); } catch {}
+    }
+    sbRealtimeChan = null;
+  }
+
+  async function executeCloudWrite(op) {
+    const uid = sbActiveUid || state.cloud.userId;
+    if (!uid || !hasValidSupabaseConfig()) return;
+    if (!ui.cloudSync.online) {
+      enqueuePendingOp(uid, op);
+      setSyncState('offline', '');
+      return;
+    }
+    const sb = await getSupabaseClient();
+    if (!sb) {
+      enqueuePendingOp(uid, op);
+      return;
+    }
+    setSyncState('saving', '');
     try {
-      const { data } = await sb.auth.getSession();
-      if (data?.session) {
-        applySupabaseSession(data.session);
+      if (op.op === 'upsert') {
+        const row = op.table === 'profiles' ? buildProfileRow(uid) : op.row;
+        const { error } = await sb.from(op.table).upsert(row, { onConflict: 'id' });
+        if (error) throw error;
+      } else if (op.op === 'delete') {
+        const { error } = await sb.from(op.table).delete().eq('id', op.recordId);
+        if (error) throw error;
+      }
+      setSyncState('synced', '');
+    } catch (err) {
+      const msg = mapSupabaseError(err);
+      const low = String(err?.message || '').toLowerCase();
+      if (low.includes('fetch') || low.includes('network') || low.includes('offline')) {
+        enqueuePendingOp(uid, op);
+        setSyncState('offline', '');
+      } else {
+        setSyncState('error', msg);
+        showToast(msg);
+      }
+    }
+  }
+
+  function queueProfileSync(immediate = false) {
+    if (!state.cloud.userId || !hasValidSupabaseConfig()) return;
+    clearTimeout(profileSyncTimer);
+    if (immediate) {
+      executeCloudWrite({ op: 'upsert', table: 'profiles', recordId: state.cloud.userId });
+    } else {
+      profileSyncTimer = setTimeout(() => {
+        executeCloudWrite({ op: 'upsert', table: 'profiles', recordId: state.cloud.userId });
+      }, 350);
+    }
+  }
+
+  function syncWorkoutToCloud(w) {
+    const uid = state.cloud.userId;
+    if (!uid || !w) return;
+    w.id = sanitizeDocId(w.id, 'w');
+    executeCloudWrite({ op: 'upsert', table: 'workout_sessions', recordId: w.id, row: buildWorkoutRow(w, uid) });
+  }
+
+  function syncMealToCloud(m) {
+    const uid = state.cloud.userId;
+    if (!uid || !m) return;
+    m.id = sanitizeDocId(m.id, 'fl');
+    executeCloudWrite({ op: 'upsert', table: 'meal_logs', recordId: m.id, row: buildMealRow(m, uid) });
+  }
+
+  function deleteMealFromCloud(id) {
+    const uid = state.cloud.userId;
+    if (!uid || !id) return;
+    executeCloudWrite({ op: 'delete', table: 'meal_logs', recordId: sanitizeDocId(id, 'fl') });
+  }
+
+  function syncCustomFoodToCloud(cf) {
+    const uid = state.cloud.userId;
+    if (!uid || !cf) return;
+    cf.id = sanitizeDocId(cf.id, 'cf');
+    executeCloudWrite({ op: 'upsert', table: 'custom_foods', recordId: cf.id, row: buildCustomFoodRow(cf, uid) });
+  }
+
+  function syncBodyLogToCloud(b) {
+    const uid = state.cloud.userId;
+    if (!uid || !b) return;
+    b.id = sanitizeDocId(b.id || `bl_${b.date || todayISO()}`, 'bl');
+    executeCloudWrite({ op: 'upsert', table: 'body_logs', recordId: b.id, row: buildBodyLogRow(b, uid) });
+  }
+
+  function syncCustomExerciseToCloud(ex) {
+    const uid = state.cloud.userId;
+    if (!uid || !ex) return;
+    ex.id = sanitizeDocId(ex.id, 'cex');
+    executeCloudWrite({ op: 'upsert', table: 'custom_exercises', recordId: ex.id, row: buildCustomExRow(ex, uid) });
+  }
+
+  function deleteCustomExerciseFromCloud(id) {
+    const uid = state.cloud.userId;
+    if (!uid || !id) return;
+    executeCloudWrite({ op: 'delete', table: 'custom_exercises', recordId: sanitizeDocId(id, 'cex') });
+  }
+
+  function syncCoachClientToCloud(c) {
+    const uid = state.cloud.userId;
+    if (!uid || !c || state.role !== 'coach') return;
+    c.id = sanitizeDocId(c.id, 'cli');
+    executeCloudWrite({ op: 'upsert', table: 'coach_clients', recordId: c.id, row: buildCoachClientRow(c, uid) });
+  }
+
+  async function flushPendingOps(uid = state.cloud.userId) {
+    if (!uid || !ui.cloudSync.online || !hasValidSupabaseConfig()) return;
+    const ops = loadPendingOps(uid);
+    if (!ops.length) return;
+    clearPendingOps(uid);
+    for (const op of ops) {
+      await executeCloudWrite(op);
+    }
+  }
+
+  function applyCloudProfileRow(row, user) {
+    if (!row) return;
+    if (user?.email) state.cloud.email = user.email;
+    state.role = row.role === 'coach' ? 'coach' : 'trainee';
+    state.lang = row.lang === 'en' ? 'en' : 'ar';
+    state.theme = row.dark_theme === false ? 'light' : 'dark';
+    state.splitId = ['ul4', 'ppl6', 'fb3', 'home3'].includes(row.split_id) ? row.split_id : state.splitId;
+    state.equip = ['all', 'db', 'bw'].includes(row.equip) ? row.equip : state.equip;
+    state.injury = ['none', 'shoulder', 'back', 'knee'].includes(row.injury) ? row.injury : state.injury;
+    state.mesoWeek = clampInt(row.meso_week, 1, 8, state.mesoWeek);
+    state.dayIdx = clampInt(row.day_idx, 0, 10, state.dayIdx);
+    state.syncNutr = row.sync_nutr !== false;
+    state.timeCrunch = Boolean(row.time_crunch);
+    state.deloadToday = Boolean(row.deload_today);
+    state.onboardingDone = row.onboarded !== undefined ? Boolean(row.onboarded) : state.onboardingDone;
+    state.profile = {
+      ...state.profile,
+      name: row.full_name || state.profile.name,
+      gender: row.sex === 'f' ? 'female' : 'male',
+      age: clampInt(row.age, 13, 100, state.profile.age),
+      weightKg: clampNum(row.weight_kg, 25, 300, state.profile.weightKg),
+      heightCm: clampNum(row.height_cm, 100, 250, state.profile.heightCm),
+      activity: clampNum(row.act_multiplier, 1.2, 2.2, state.profile.activity),
+      goal: normalizeGoal(row.goal),
+      sleepHours: clampNum(row.sleep_hours, 0, 24, state.profile.sleepHours)
+    };
+    if (row.water_cups_by_date && typeof row.water_cups_by_date === 'object') {
+      state.waterCupsByDate = { ...row.water_cups_by_date };
+    }
+    if (row.water_date && typeof row.water_cups === 'number') {
+      state.waterCupsByDate[row.water_date] = row.water_cups;
+    }
+    if (row.custom_swaps && typeof row.custom_swaps === 'object') state.customSwaps = row.custom_swaps;
+    if (row.extra_day_exercises && typeof row.extra_day_exercises === 'object') state.extraDayExercises = row.extra_day_exercises;
+    if (Array.isArray(row.coach_messages_local)) state.coachMessages = row.coach_messages_local;
+    if (row.coach_target_overrides && Number(row.coach_target_overrides.calories) > 0) {
+      state.coachTargetOverrides = row.coach_target_overrides;
+    } else if (!row.coach_target_overrides) {
+      state.coachTargetOverrides = null;
+    }
+    if (row.challenges && typeof row.challenges === 'object') state.challenges = { ...state.challenges, ...row.challenges };
+    if (row.reminders && typeof row.reminders === 'object') state.reminders = { ...state.reminders, ...row.reminders };
+  }
+
+  async function pullAllCloudTables(sb, uid, user) {
+    const [pRes, wRes, mRes, cfRes, bRes, cexRes, cliRes] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+      sb.from('workout_sessions').select('*').eq('user_id', uid).order('ts', { ascending: true }).limit(200),
+      sb.from('meal_logs').select('*').eq('user_id', uid).order('date_iso', { ascending: true }).limit(250),
+      sb.from('custom_foods').select('*').eq('user_id', uid).order('updated_at', { ascending: false }).limit(150),
+      sb.from('body_logs').select('*').eq('user_id', uid).order('date_iso', { ascending: true }).limit(200),
+      sb.from('custom_exercises').select('*').eq('user_id', uid).limit(150),
+      state.role === 'coach' ? sb.from('coach_clients').select('*').eq('coach_id', uid).limit(100) : Promise.resolve({ data: null })
+    ]);
+
+    if (pRes.error) throw pRes.error;
+    if (pRes.data) applyCloudProfileRow(pRes.data, user);
+
+    if (Array.isArray(wRes.data)) {
+      state.workoutLogs = wRes.data.map((r) => ({
+        id: String(r.id),
+        ts: Number(r.ts || 0),
+        date: r.date_iso || todayISO(),
+        splitId: r.split_id || 'ul4',
+        dayName: r.day_name || 'Workout',
+        totalVolumeKg: Number(r.total_volume || 0),
+        durationMin: Math.max(1, Math.round(Number(r.duration_sec || 1800) / 60)),
+        exercises: Array.isArray(r.exercise_logs) ? r.exercise_logs : []
+      }));
+    }
+
+    if (Array.isArray(mRes.data)) {
+      state.foodLogs = mRes.data.map((r) => ({
+        id: String(r.id),
+        date: r.date_iso || todayISO(),
+        meal: r.meal_type || 'lunch',
+        nameAr: r.name_ar || r.name || 'Meal',
+        nameEn: r.name_en || r.name || 'Meal',
+        cal: Number(r.cal || 0),
+        p: Number(r.protein || 0),
+        c: Number(r.carbs || 0),
+        f: Number(r.fat || 0),
+        source: r.source || 'manual'
+      }));
+    }
+
+    if (Array.isArray(cfRes.data)) {
+      state.customFoods = cfRes.data.map((r) => ({
+        id: String(r.id),
+        ar: r.name_ar || r.name_en || 'Custom Food',
+        en: r.name_en || r.name_ar || 'Custom Food',
+        cat: 'custom',
+        cal: Number(r.cal || 0),
+        p: Number(r.protein || 0),
+        c: Number(r.carbs || 0),
+        f: Number(r.fat || 0),
+        cost: Number(r.cost_egp || 20),
+        barcode: r.barcode || ''
+      }));
+    }
+
+    if (Array.isArray(bRes.data)) {
+      state.bodyLogs = bRes.data.map((r) => ({
+        id: String(r.id),
+        date: r.date_iso || todayISO(),
+        weightKg: Number(r.weight_kg || 75),
+        waistCm: r.waist_cm != null ? Number(r.waist_cm) : 88,
+        chestCm: r.chest_cm != null ? Number(r.chest_cm) : 104,
+        armCm: r.arm_cm != null ? Number(r.arm_cm) : 38.5
+      }));
+    }
+
+    if (Array.isArray(cexRes.data)) {
+      state.customExercises = cexRes.data.map((r) => {
+        const mg = r.muscle_group || 'Full Body';
+        const eq = r.equipment || 'Bodyweight';
+        return {
+          id: String(r.id),
+          splitId: r.split_id || 'ul4',
+          dayIndex: Number(r.day_index || 0),
+          name_ar: r.name_ar || r.name || 'تمرين مخصص',
+          name_en: r.name_en || r.name || 'Custom Exercise',
+          muscle_group: mg,
+          secondary_muscles: [],
+          equipment: eq,
+          difficulty: r.difficulty || 'Intermediate',
+          short_video_url: r.short_video_url || '',
+          execution_steps: Array.isArray(r.execution_steps) ? r.execution_steps : [],
+          form_cues: Array.isArray(r.form_cues) ? r.form_cues : [],
+          is_custom: true,
+          image_url: buildAmainoExerciseImage(mg, eq, true)
+        };
+      });
+    }
+
+    if (Array.isArray(cliRes.data) && cliRes.data.length) {
+      const byId = {};
+      (state.clients || []).forEach((c) => { byId[c.id] = c; });
+      state.clients = cliRes.data.map((r) => {
+        const prev = byId[r.id] || {};
+        return {
+          id: String(r.id),
+          name: r.name || prev.name || 'Client',
+          goal: r.goal || prev.goal || 'cut',
+          weightKg: Number(r.current_weight_kg || prev.weightKg || 80),
+          compliancePct: prev.compliancePct || 90,
+          lastWorkoutDate: prev.lastWorkoutDate || todayISO(),
+          foodLoggedToday: Boolean(prev.foodLoggedToday),
+          assignedSplitId: r.split_id || prev.assignedSplitId || 'ul4',
+          targetCalories: Number(r.target_kcal || prev.targetCalories || 2400),
+          targetProtein: Number(r.target_protein || prev.targetProtein || 165),
+          targetCarbs: Number(r.target_carbs || prev.targetCarbs || 240),
+          targetFat: Number(r.target_fat || prev.targetFat || 65),
+          coachNotes: r.notes ?? prev.coachNotes ?? '',
+          weightHistory: Array.isArray(r.weight_history) && r.weight_history.length ? r.weight_history : (prev.weightHistory || [{ date: todayISO(), kg: 80 }]),
+          assignedExerciseIds: prev.assignedExerciseIds || []
+        };
+      });
+    }
+    saveState();
+  }
+
+  function startRealtimeSync(sb, user) {
+    stopRealtimeSync();
+    const uid = user.id;
+    let reloadTimer = null;
+    const triggerReload = () => {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(async () => {
+        if (!sbActiveUid || sbActiveUid !== uid) return;
+        try {
+          await pullAllCloudTables(sb, uid, user);
+          setSyncState(ui.cloudSync.online ? 'synced' : 'offline', '');
+          render();
+        } catch {}
+      }, 300);
+    };
+
+    sbRealtimeChan = sb
+      .channel(`amaino_sync_${uid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${uid}` }, triggerReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'workout_sessions', filter: `user_id=eq.${uid}` }, triggerReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'meal_logs', filter: `user_id=eq.${uid}` }, triggerReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custom_foods', filter: `user_id=eq.${uid}` }, triggerReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'body_logs', filter: `user_id=eq.${uid}` }, triggerReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custom_exercises', filter: `user_id=eq.${uid}` }, triggerReload)
+      .subscribe();
+  }
+
+  async function runInitialCloudSync(user, signupRole = null) {
+    const sb = await getSupabaseClient();
+    if (!sb || !user) return;
+    const uid = user.id;
+    setSyncState('loading', '');
+    ui.cloudSync.migrating = true;
+    render();
+    try {
+      const [pRes, wIdRes, mIdRes, cfIdRes, bIdRes, cexIdRes] = await Promise.all([
+        sb.from('profiles').select('id, onboarded').eq('id', uid).maybeSingle(),
+        sb.from('workout_sessions').select('id').eq('user_id', uid),
+        sb.from('meal_logs').select('id').eq('user_id', uid),
+        sb.from('custom_foods').select('id').eq('user_id', uid),
+        sb.from('body_logs').select('id').eq('user_id', uid),
+        sb.from('custom_exercises').select('id').eq('user_id', uid)
+      ]);
+      if (pRes.error) throw pRes.error;
+
+      const existingWIds = new Set((wIdRes.data || []).map((r) => String(r.id)));
+      const existingMIds = new Set((mIdRes.data || []).map((r) => String(r.id)));
+      const existingCfIds = new Set((cfIdRes.data || []).map((r) => String(r.id)));
+      const existingBIds = new Set((bIdRes.data || []).map((r) => String(r.id)));
+      const existingCexIds = new Set((cexIdRes.data || []).map((r) => String(r.id)));
+
+      const hasCloudData = existingWIds.size > 0 || existingMIds.size > 0 || existingBIds.size > 0 || Boolean(pRes.data?.onboarded);
+      const lastOwner = localStorage.getItem(OWNER_UID_KEY) || '';
+      const migratedFlag = localStorage.getItem(`amaino_migrated_uid_${uid}`) === '1';
+      const canMigrateLocal = !migratedFlag && (!lastOwner || lastOwner === uid);
+
+      if (!hasCloudData) {
+        if (signupRole === 'coach' || signupRole === 'trainee') state.role = signupRole;
+        const displayName = user.user_metadata?.full_name || user.user_metadata?.name;
+        if (displayName && state.profile.name === DEFAULT_STATE.profile.name) {
+          state.profile.name = String(displayName).slice(0, 80);
+        }
+        const { error: profErr } = await sb.from('profiles').upsert(buildProfileRow(uid), { onConflict: 'id' });
+        if (profErr) throw profErr;
+
+        if (canMigrateLocal) {
+          const wRows = (state.workoutLogs || []).filter((w) => !existingWIds.has(sanitizeDocId(w.id, 'w'))).map((w) => buildWorkoutRow(w, uid));
+          if (wRows.length) await sb.from('workout_sessions').upsert(wRows, { onConflict: 'id' });
+
+          const mRows = (state.foodLogs || []).filter((m) => !existingMIds.has(sanitizeDocId(m.id, 'fl'))).map((m) => buildMealRow(m, uid));
+          if (mRows.length) await sb.from('meal_logs').upsert(mRows, { onConflict: 'id' });
+
+          const cfRows = (state.customFoods || []).filter((cf) => !existingCfIds.has(sanitizeDocId(cf.id, 'cf'))).map((cf) => buildCustomFoodRow(cf, uid));
+          if (cfRows.length) await sb.from('custom_foods').upsert(cfRows, { onConflict: 'id' });
+
+          const bRows = (state.bodyLogs || []).filter((b) => !existingBIds.has(sanitizeDocId(b.id || `bl_${b.date}`, 'bl'))).map((b) => buildBodyLogRow(b, uid));
+          if (bRows.length) await sb.from('body_logs').upsert(bRows, { onConflict: 'id' });
+
+          const cexRows = (state.customExercises || []).filter((ex) => !existingCexIds.has(sanitizeDocId(ex.id, 'cex'))).map((ex) => buildCustomExRow(ex, uid));
+          if (cexRows.length) await sb.from('custom_exercises').upsert(cexRows, { onConflict: 'id' });
+
+          if (state.role === 'coach' && (state.clients || []).length) {
+            const cliRows = state.clients.map((c) => buildCoachClientRow(c, uid));
+            await sb.from('coach_clients').upsert(cliRows, { onConflict: 'id' });
+          }
+          localStorage.setItem(`amaino_migrated_uid_${uid}`, '1');
+        }
+      } else if (canMigrateLocal) {
+        // One-time non-lossy migration of user-authored local entries created before first sign-in
+        const wRows = (state.workoutLogs || [])
+          .filter((w) => w.id !== 'w1' && w.id !== 'w2' && !existingWIds.has(sanitizeDocId(w.id, 'w')))
+          .map((w) => buildWorkoutRow(w, uid));
+        if (wRows.length) await sb.from('workout_sessions').upsert(wRows, { onConflict: 'id' });
+
+        const mRows = (state.foodLogs || [])
+          .filter((m) => m.id !== 'f1' && m.id !== 'f2' && !existingMIds.has(sanitizeDocId(m.id, 'fl')))
+          .map((m) => buildMealRow(m, uid));
+        if (mRows.length) await sb.from('meal_logs').upsert(mRows, { onConflict: 'id' });
+
+        const cfRows = (state.customFoods || [])
+          .filter((cf) => !existingCfIds.has(sanitizeDocId(cf.id, 'cf')))
+          .map((cf) => buildCustomFoodRow(cf, uid));
+        if (cfRows.length) await sb.from('custom_foods').upsert(cfRows, { onConflict: 'id' });
+
+        const bRows = (state.bodyLogs || [])
+          .filter((b) => b.id !== 'bl_2026-11-05' && b.id !== 'bl_2026-11-15' && !existingBIds.has(sanitizeDocId(b.id || `bl_${b.date}`, 'bl')))
+          .map((b) => buildBodyLogRow(b, uid));
+        if (bRows.length) await sb.from('body_logs').upsert(bRows, { onConflict: 'id' });
+
+        const cexRows = (state.customExercises || [])
+          .filter((ex) => !existingCexIds.has(sanitizeDocId(ex.id, 'cex')))
+          .map((ex) => buildCustomExRow(ex, uid));
+        if (cexRows.length) await sb.from('custom_exercises').upsert(cexRows, { onConflict: 'id' });
+
+        localStorage.setItem(`amaino_migrated_uid_${uid}`, '1');
+      }
+
+      localStorage.setItem(OWNER_UID_KEY, uid);
+      await flushPendingOps(uid);
+      await pullAllCloudTables(sb, uid, user);
+      startRealtimeSync(sb, user);
+      setSyncState(ui.cloudSync.online ? 'synced' : 'offline', '');
+    } catch (err) {
+      const msg = mapSupabaseError(err);
+      setSyncState(ui.cloudSync.online ? 'error' : 'offline', msg);
+      showToast(msg);
+    } finally {
+      ui.cloudSync.migrating = false;
+      render();
+    }
+  }
+
+  async function initCloudAuth() {
+    window.addEventListener('online', () => {
+      ui.cloudSync.online = true;
+      if (state.cloud.userId) {
+        flushPendingOps(state.cloud.userId).then(() => render());
+      }
+    });
+    window.addEventListener('offline', () => {
+      ui.cloudSync.online = false;
+      if (state.cloud.userId) {
+        setSyncState('offline', '');
         render();
       }
+    });
+
+    const sb = await getSupabaseClient();
+    if (!sb) return;
+
+    const applySessionUser = async (user) => {
+      if (user) {
+        const changedAccount = sbActiveUid && sbActiveUid !== user.id;
+        sbActiveUid = user.id;
+        if (changedAccount) {
+          stopRealtimeSync();
+          const keepLang = state.lang, keepTheme = state.theme;
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.lang = keepLang;
+          state.theme = keepTheme;
+        }
+        const provider = user.app_metadata?.provider || 'email';
+        state.cloud.userId = user.id;
+        state.cloud.email = user.email || state.cloud.email || '';
+        state.cloud.authProvider = provider === 'google' ? 'google' : 'email';
+        ui.auth.authError = '';
+        ui.auth.busy = false;
+        saveState();
+        await runInitialCloudSync(user);
+        if (ui.modal?.type === 'auth') renderModal();
+        render();
+      } else {
+        stopRealtimeSync();
+        sbActiveUid = '';
+        state.cloud.userId = '';
+        state.cloud.authProvider = '';
+        state.cloud.plan = 'free';
+        state.plan = 'free';
+        setSyncState('local', '');
+        saveState();
+        if (ui.modal?.type === 'auth') renderModal();
+        render();
+      }
+    };
+
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        await applySessionUser(data.session.user);
+      }
     } catch {}
-  }
 
-  function normalizePhoneE164(raw, countryCode = '+20') {
-    const cleaned = String(raw || '').replace(/[\s\-()]/g, '').trim();
-    if (!cleaned) throw new Error(state.lang === 'ar' ? 'أدخل رقم موبايل صحيح.' : 'Enter a valid mobile number.');
-    let e164 = '';
-    if (cleaned.startsWith('+')) {
-      e164 = '+' + cleaned.slice(1).replace(/\D/g, '');
-    } else if (cleaned.startsWith('00')) {
-      e164 = '+' + cleaned.slice(2).replace(/\D/g, '');
-    } else {
-      const digits = cleaned.replace(/\D/g, '');
-      const codeDigits = String(countryCode || '+20').replace(/\D/g, '') || '20';
-      if (digits.startsWith(codeDigits) && digits.length >= 10) e164 = '+' + digits;
-      else if (digits.startsWith('0')) e164 = '+' + codeDigits + digits.slice(1);
-      else e164 = '+' + codeDigits + digits;
+    if (sbAuthSub?.unsubscribe) {
+      try { sbAuthSub.unsubscribe(); } catch {}
     }
-    if (!/^\+[1-9]\d{7,14}$/.test(e164)) {
-      throw new Error(state.lang === 'ar' ? 'صيغة الرقم غير صحيحة. مثال: 01012345678 أو +201012345678' : 'Invalid phone format. Example: +201012345678');
-    }
-    return e164;
+    const { data: listener } = sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+        applySessionUser(session?.user || null);
+      }
+    });
+    sbAuthSub = listener?.subscription || null;
   }
 
-  function startAuthCooldown(sec = 60) {
-    clearInterval(ui.auth.cooldownTimerId);
-    ui.auth.cooldown = sec;
-    ui.auth.cooldownTimerId = setInterval(() => {
-      ui.auth.cooldown = Math.max(0, ui.auth.cooldown - 1);
-      const ar = state.lang === 'ar';
-      const smsBtn = document.getElementById('auth-resend-sms-btn');
-      if (smsBtn) {
-        smsBtn.disabled = ui.auth.cooldown > 0 || ui.auth.busy;
-        smsBtn.textContent = ui.auth.cooldown > 0
-          ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${ui.auth.cooldown}s`
-          : (ar ? 'إعادة إرسال SMS' : 'Resend SMS');
-      }
-      const emailResendBtn = document.getElementById('auth-resend-email-btn');
-      if (emailResendBtn) {
-        emailResendBtn.disabled = ui.auth.cooldown > 0 || ui.auth.busy;
-        emailResendBtn.textContent = ui.auth.cooldown > 0
-          ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${ui.auth.cooldown}s`
-          : (ar ? 'إعادة إرسال رابط التفعيل' : 'Resend Verification Email');
-      }
-      const eotpBtn = document.getElementById('auth-send-eotp-btn');
-      if (eotpBtn) {
-        eotpBtn.disabled = ui.auth.cooldown > 0 || ui.auth.busy;
-        eotpBtn.textContent = ui.auth.cooldown > 0
-          ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${ui.auth.cooldown}s`
-          : (ar ? 'إرسال كود تحقق 6 أرقام للإيميل' : 'Send 6-Digit Email Code');
-      }
-      if (ui.auth.cooldown <= 0) {
-        clearInterval(ui.auth.cooldownTimerId);
-        ui.auth.cooldownTimerId = null;
-      }
-    }, 1000);
-  }
-
-  function getAuthRedirectUrl() {
-    if (window.location.protocol === 'file:' || window.location.origin === 'null') return null;
-    return `${window.location.origin}${window.location.pathname}`;
-  }
-
-  async function ensureSupabaseForAuth() {
-    const ar = state.lang === 'ar';
-    const sb = await getSupabase();
-    if (!sb) {
-      ui.auth.showConfig = true;
-      ui.auth.authError = ar
-        ? 'أدخل Supabase Anon Key أولاً من إعدادات السحابة بالأسفل واضغط حفظ.'
-        : 'Enter your Supabase Anon Key in Cloud Settings below and click Save first.';
-      renderModal();
-      return null;
-    }
-    return sb;
-  }
-
-  async function handleStandaloneAuthAction(action) {
+  async function handleCloudAuthAction(action) {
     const ar = state.lang === 'ar';
     ui.auth.authError = '';
-    const sb = await ensureSupabaseForAuth();
-    if (!sb) return;
+    ui.auth.authInfo = '';
+    const sb = await getSupabaseClient();
+    if (!sb) {
+      ui.auth.authError = ar
+        ? 'الخدمة السحابية غير مهيأة حالياً في الكود.'
+        : 'Cloud backend is not configured in this build.';
+      renderModal();
+      return;
+    }
     ui.auth.busy = true;
     renderModal();
     try {
-      const redirectTo = getAuthRedirectUrl();
       if (action === 'google') {
-        if (!redirectTo) {
-          throw new Error(ar
-            ? 'تسجيل Google يحتاج فتح التطبيق عبر رابط https (مثل Netlify أو Vercel) ليتمكن من العودة للتطبيق. يمكنك استخدام كود الإيميل أو SMS حالياً.'
-            : 'Google Sign-In requires an https:// URL to redirect back. Use Email OTP or SMS OTP on local files.');
-        }
         const { error } = await sb.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo, queryParams: { access_type: 'offline', prompt: 'select_account' } }
+          options: { redirectTo: window.location.href.split('#')[0] }
         });
         if (error) throw error;
-        return;
-      }
-
-      if (action === 'email-submit') {
+      } else if (action === 'email-submit') {
         const email = (document.getElementById('auth-email')?.value ?? ui.auth.emailInput ?? '').trim();
         const password = document.getElementById('auth-pass')?.value ?? ui.auth.passInput ?? '';
         const fullName = (document.getElementById('auth-name')?.value ?? ui.auth.fullNameInput ?? '').trim();
@@ -1667,126 +2454,90 @@
         ui.auth.passInput = password;
         ui.auth.fullNameInput = fullName;
         if (!email) throw new Error(ar ? 'أدخل البريد الإلكتروني.' : 'Enter your email.');
-        if (!password || password.length < 6) throw new Error(ar ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Password must be at least 6 characters.');
-        if (ui.auth.emailMode === 'signin') {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          applySupabaseSession(data.session);
-          ui.modal = null;
-          render();
-          showToast(ar ? 'تم تسجيل الدخول بنجاح!' : 'Signed in!');
-        } else {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: {
-              ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
-              data: { full_name: fullName || email.split('@')[0], role: ui.auth.role }
-            }
+        if (ui.auth.emailMode === 'reset') {
+          const { error } = await sb.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.href.split('#')[0]
           });
           if (error) throw error;
-          if (!data.session) {
-            ui.auth.pendingConfirmEmail = email;
-            startAuthCooldown(60);
-            showToast(ar ? 'تم إرسال رسالة تأكيد إلى إيميلك!' : 'Confirmation email sent!');
-          } else {
-            applySupabaseSession(data.session);
+          ui.auth.authInfo = ar ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.' : 'Password reset link sent to your email.';
+          showToast(ui.auth.authInfo);
+        } else {
+          if (!password || password.length < 6) throw new Error(ar ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Password must be at least 6 characters.');
+          if (ui.auth.emailMode === 'signin') {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            if (data?.user) {
+              sbActiveUid = data.user.id;
+              state.cloud.userId = data.user.id;
+              state.cloud.email = data.user.email || email;
+              state.cloud.authProvider = 'email';
+              await runInitialCloudSync(data.user);
+            }
             ui.modal = null;
-            render();
-            showToast(ar ? 'تم إنشاء الحساب بنجاح!' : 'Account created!');
+            showToast(ar ? 'تم تسجيل الدخول والمزامنة!' : 'Signed in & synced!');
+          } else {
+            const roleVal = ui.auth.role === 'coach' ? 'coach' : 'trainee';
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: fullName.slice(0, 80) || email.split('@')[0], role: roleVal } }
+            });
+            if (error) throw error;
+            if (fullName) state.profile.name = fullName.slice(0, 80);
+            state.role = roleVal;
+            if (data?.user && data?.session) {
+              sbActiveUid = data.user.id;
+              state.cloud.userId = data.user.id;
+              state.cloud.email = data.user.email || email;
+              state.cloud.authProvider = 'email';
+              await runInitialCloudSync(data.user, roleVal);
+              ui.modal = null;
+              showToast(ar ? 'تم إنشاء الحساب وربطه بالسحابة!' : 'Account created & synced!');
+            } else {
+              ui.auth.authInfo = ar
+                ? 'تم إنشاء الحساب — تحقق من بريدك الإلكتروني لتفعيل الدخول.'
+                : 'Account created — check your email to confirm.';
+              showToast(ui.auth.authInfo);
+            }
           }
         }
-      } else if (action === 'send-email-otp') {
-        const email = (document.getElementById('auth-email')?.value ?? ui.auth.emailInput ?? '').trim();
-        const fullName = (document.getElementById('auth-name')?.value ?? ui.auth.fullNameInput ?? '').trim();
-        ui.auth.emailInput = email;
-        if (!email) throw new Error(ar ? 'أدخل البريد الإلكتروني أولاً.' : 'Enter your email first.');
-        const { error } = await sb.auth.signInWithOtp({
-          email,
-          options: {
-            shouldCreateUser: true,
-            ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
-            data: { ...(fullName ? { full_name: fullName } : {}), role: ui.auth.role }
-          }
-        });
-        if (error) throw error;
-        ui.auth.emailOtpSent = true;
-        startAuthCooldown(60);
-        showToast(ar ? 'تم إرسال كود التحقق إلى بريدك الإلكتروني!' : 'Verification code sent to your email!');
-      } else if (action === 'verify-email-otp') {
-        const email = (document.getElementById('auth-email')?.value ?? ui.auth.emailInput ?? '').trim();
-        const token = (document.getElementById('auth-email-otp')?.value || '').trim();
-        if (!email || !token) throw new Error(ar ? 'أدخل الإيميل والكود المكون من 6 أرقام.' : 'Enter email and 6-digit code.');
-        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) throw error;
-        applySupabaseSession(data.session);
-        ui.auth.emailOtpSent = false;
-        ui.modal = null;
-        render();
-        showToast(ar ? 'تم التحقق من الإيميل وتسجيل الدخول!' : 'Email verified & signed in!');
-      } else if (action === 'resend-confirm') {
-        const email = ui.auth.pendingConfirmEmail || ui.auth.emailInput;
-        if (!email) throw new Error(ar ? 'أدخل الإيميل.' : 'Missing email.');
-        const { error } = await sb.auth.resend({
-          type: 'signup',
-          email,
-          options: redirectTo ? { emailRedirectTo: redirectTo } : undefined
-        });
-        if (error) throw error;
-        startAuthCooldown(60);
-        showToast(ar ? 'تمت إعادة إرسال رسالة التأكيد إلى إيميلك!' : 'Confirmation email resent!');
-      } else if (action === 'send-sms') {
-        const cc = document.getElementById('auth-cc')?.value || ui.auth.countryCode || '+20';
-        const rawPhone = document.getElementById('auth-phone')?.value ?? ui.auth.phoneInput ?? '';
-        ui.auth.countryCode = cc;
-        ui.auth.phoneInput = rawPhone;
-        const e164 = normalizePhoneE164(rawPhone, cc);
-        const { error } = await sb.auth.signInWithOtp({
-          phone: e164,
-          options: { channel: 'sms', shouldCreateUser: true, data: { role: ui.auth.role } }
-        });
-        if (error) throw error;
-        ui.auth.sentPhone = e164;
-        startAuthCooldown(60);
-        showToast(ar ? `تم إرسال رسالة SMS إلى ${e164}` : `SMS sent to ${e164}`);
-      } else if (action === 'resend-sms') {
-        if (!ui.auth.sentPhone) return;
-        const { error } = await sb.auth.signInWithOtp({
-          phone: ui.auth.sentPhone,
-          options: { channel: 'sms', shouldCreateUser: true, data: { role: ui.auth.role } }
-        });
-        if (error) throw error;
-        startAuthCooldown(60);
-        showToast(ar ? `تمت إعادة إرسال SMS إلى ${ui.auth.sentPhone}` : `SMS resent to ${ui.auth.sentPhone}`);
-      } else if (action === 'verify-sms') {
-        const token = (document.getElementById('auth-sms-code')?.value || '').trim();
-        if (!ui.auth.sentPhone || !token) throw new Error(ar ? 'أدخل كود الـ SMS المكون من 6 أرقام.' : 'Enter the 6-digit SMS code.');
-        const { data, error } = await sb.auth.verifyOtp({ phone: ui.auth.sentPhone, token, type: 'sms' });
-        if (error) throw error;
-        applySupabaseSession(data.session);
-        ui.auth.sentPhone = '';
-        ui.modal = null;
-        render();
-        showToast(ar ? 'تم تأكيد رقم الهاتف والدخول بنجاح!' : 'Phone verified & signed in!');
       } else if (action === 'signout') {
+        stopRealtimeSync();
+        clearTimeout(profileSyncTimer);
         await sb.auth.signOut();
-        state.cloud.userId = '';
-        state.cloud.email = '';
-        state.cloud.phone = '';
-        state.cloud.authProvider = '';
-        ui.auth.sentPhone = '';
-        ui.auth.emailOtpSent = false;
-        ui.auth.pendingConfirmEmail = '';
+        const keepLang = state.lang;
+        const keepTheme = state.theme;
+        sbActiveUid = '';
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state.lang = keepLang;
+        state.theme = keepTheme;
+        localStorage.removeItem(OWNER_UID_KEY);
+        setSyncState('local', '');
         saveState();
+        ui.modal = null;
         render();
-        showToast(ar ? 'تم تسجيل الخروج' : 'Signed out');
+        showToast(ar ? 'تم تسجيل الخروج بنجاح' : 'Signed out');
       }
     } catch (err) {
-      ui.auth.authError = err?.message || (ar ? 'حدث خطأ في المصادقة' : 'Authentication error');
+      ui.auth.authError = mapSupabaseError(err, ar);
       showToast(ui.auth.authError);
     } finally {
       ui.auth.busy = false;
       if (ui.modal?.type === 'auth') renderModal();
+    }
+  }
+
+  async function invokeGeminiProxy(bodyPayload) {
+    const sb = await getSupabaseClient();
+    if (!sb) return null;
+    try {
+      const { data: sess } = await sb.auth.getSession();
+      if (!sess?.session?.access_token) return null;
+      const { data, error } = await sb.functions.invoke('gemini-proxy', { body: bodyPayload });
+      if (error) return null;
+      return data || null;
+    } catch {
+      return null;
     }
   }
 
@@ -2238,7 +2989,11 @@
   function renderTopBar() {
     const ar = state.lang === 'ar';
     const settingsLbl = ar ? 'الإعدادات والحساب' : 'Settings & Account';
-    const syncCls = state.cloud.userId ? 'ok' : 'local';
+    const st = ui.cloudSync.status;
+    const syncCls = !state.cloud.userId ? 'local'
+      : (!ui.cloudSync.online || st === 'offline' || st === 'saving' || st === 'loading') ? 'warn'
+      : st === 'error' ? 'err'
+      : 'ok';
     return `
       <header class="topbar">
         <div class="brand">
@@ -2252,6 +3007,42 @@
           <span class="sync-dot ${syncCls}" aria-hidden="true"></span>
         </button>
       </header>`;
+  }
+
+  function renderSyncBanner() {
+    if (!state.cloud.userId) return '';
+    const t = DICT[state.lang];
+    const st = ui.cloudSync.status;
+    if (ui.cloudSync.online && st === 'synced' && !ui.cloudSync.pendingCount) return '';
+    let cls = '';
+    let msg = '';
+    let showRetry = false;
+    if (!ui.cloudSync.online || st === 'offline') {
+      cls = 'warn';
+      msg = `${t.syncOffline}${ui.cloudSync.pendingCount ? ` (${ui.cloudSync.pendingCount})` : ''}`;
+      showRetry = true;
+    } else if (st === 'loading') {
+      cls = 'warn';
+      msg = t.syncLoading;
+    } else if (st === 'saving') {
+      cls = 'warn';
+      msg = t.syncSaving;
+    } else if (st === 'error') {
+      cls = 'err';
+      msg = ui.cloudSync.error || t.syncError;
+      showRetry = true;
+    } else if (ui.cloudSync.pendingCount > 0) {
+      cls = 'warn';
+      msg = `${t.syncSaving} (${ui.cloudSync.pendingCount})`;
+      showRetry = true;
+    } else {
+      return '';
+    }
+    return `
+      <div class="sync-banner ${cls}" role="status" aria-live="polite">
+        <span class="title-inline">${ico('cloud', 15)} <span>${esc(msg)}</span></span>
+        ${showRetry ? `<button class="btn btn-sm btn-secondary" data-act="retry-cloud-sync">${ico('refresh', 14)} ${t.retrySync}</button>` : ''}
+      </div>`;
   }
 
   function renderRestTimerBar(inWorkout) {
@@ -2490,14 +3281,18 @@
     }
 
     // Workouts Main View (when user is not currently inside Active Workout view)
-    if (!ui.workoutActive) {
+    if (!ui.workoutActive || !ui.inWorkoutScreen) {
       const currentSplit = SPLITS.find((s) => s.id === state.splitId) || SPLITS[0];
       const currentDay = currentSplit.days[state.dayIdx] || currentSplit.days[0];
       return subBtns + `
         <section class="card bento-hero">
           <h2 class="page-title" style="margin-bottom:6px">${t.navPlan}</h2>
           <p class="muted" style="margin:0 0 14px 0">${ar ? 'ابدأ تمريناً حراً أو اختر يومك من الروتينات التدريبية.' : 'Start a freestyle workout or pick a routine below.'}</p>
-          <button class="hero-start-btn" data-act="start-empty-workout">
+          ${ui.workoutActive ? `
+            <button class="hero-start-btn" style="margin-bottom:8px" data-act="back-to-workout">
+              ${ico('play', 18)} <span>${t.continueWorkout}</span>
+            </button>` : ''}
+          <button class="${ui.workoutActive ? 'btn btn-secondary' : 'hero-start-btn'}" style="${ui.workoutActive ? 'width:100%' : ''}" data-act="start-empty-workout">
             ${ico('plus', 18)} <span>${t.startEmptyWorkout}</span>
           </button>
           <button class="btn btn-secondary" style="width:100%;margin-top:8px" data-act="start-today-workout">
@@ -2667,7 +3462,7 @@
               </div>
             </div>
             <div class="set-table-row header-row muted">
-              <span>#</span><span>${ar ? 'السابق' : 'Prev'}</span><span>${t.kgUnit}</span><span>${ar ? 'تكرار' : 'Reps'}</span><span style="text-align:center">✓</span>
+              <span>#</span><span>${ar ? 'السابق' : 'Prev'}</span><span>${t.kgUnit}</span><span>${ar ? 'تكرار' : 'Reps'}</span><span style="display:flex;justify-content:center">${ico('check', 13)}</span>
             </div>
             ${rows.map((r, sIdx) => {
               const pTxt = prev?.[sIdx] ? `${prev[sIdx].kg || 0}×${prev[sIdx].reps || 0}` : '—';
@@ -2801,14 +3596,14 @@
   function renderCoachAI() {
     const ar = state.lang === 'ar';
     const t = DICT[state.lang];
-    const aiLive = Boolean(state.cloud.geminiKey || (state.cloud.supabaseUrl && state.cloud.supabaseAnon));
+    const aiLive = Boolean(state.cloud.userId && hasValidSupabaseConfig());
     return `
       <div class="subview-header">
         <button class="back-btn" data-act="back-from-ai" aria-label="${t.back}">
           <span class="rtl-flip-icon">${ico('arrowLeft', 18)}</span>
           <span>${t.back}</span>
         </button>
-        ${aiLive ? `<span class="badge ok">Gemini Live</span>` : `<span class="badge">${ar ? 'وضع محلي' : 'Offline Mode'}</span>`}
+        ${aiLive ? `<span class="badge ok">${ar ? 'متصل بالسحابة' : 'Cloud AI Ready'}</span>` : `<span class="badge">${ar ? 'وضع محلي' : 'Offline Mode'}</span>`}
       </div>
       <section class="card">
         <h3 class="card-title"><span>${ar ? 'المدرب الذكي Amaino Coach' : 'Amaino Smart Coach'}</span></h3>
@@ -3068,7 +3863,7 @@
                   <div class="stat-box"><div class="stat-label">${ar ? 'الأكل اليوم' : 'Food Today'}</div><div class="stat-val" style="font-size:15px">${sel.foodLoggedToday ? (ar ? 'مسجل بالكامل' : 'Logged') : (ar ? 'بانتظار التسجيل' : 'Pending')}</div></div>
                 </div>` : ''}
               ${ui.clientSubView === 'assign' ? renderCoachAssignForm(sel, ar) : ''}
-              ${ui.clientSubView === 'weight' ? renderSvgLineChart((sel.weightHistory || []).map((w) => ({ label: w.date.slice(5), v: w.kg })), '#FF6B35', 'kg') : ''}
+              ${ui.clientSubView === 'weight' ? renderSvgLineChart((sel.weightHistory || []).map((w) => ({ label: w.date.slice(5), v: w.kg })), 'var(--primary)', 'kg') : ''}
               ${ui.clientSubView === 'chat' ? `
                 <div style="display:flex;gap:8px;margin-top:8px">
                   <input id="coach-msg-input" class="input" placeholder="${ar ? 'اكتب توجيه مباشر للمتدرب...' : 'Message trainee...'}" />
@@ -3088,7 +3883,19 @@
 
     if (ui.modal.type === 'settings') {
       const signedIn = Boolean(state.cloud.userId);
-      const accountLabel = state.cloud.email || state.cloud.phone || (ar ? 'حساب محلي' : 'Local Profile');
+      const st = ui.cloudSync.status;
+      const syncBadgeCls = !signedIn ? ''
+        : (!ui.cloudSync.online || st === 'offline' || st === 'saving' || st === 'loading') ? 'warn'
+        : st === 'error' ? 'err'
+        : 'ok';
+      const syncBadgeTxt = !signedIn ? (ar ? 'محلي' : 'Local')
+        : (!ui.cloudSync.online || st === 'offline') ? (ar ? 'أوفلاين' : 'Offline')
+        : st === 'loading' ? (ar ? 'جاري التحميل' : 'Loading')
+        : st === 'saving' ? (ar ? 'جاري الحفظ' : 'Saving')
+        : st === 'error' ? (ar ? 'خطأ' : 'Error')
+        : t.syncSynced;
+      const planLabel = state.plan === 'pro' ? t.planPro : state.plan === 'coach' ? t.planCoach : t.planFree;
+      const accountLabel = state.cloud.email || (ar ? 'حساب محلي' : 'Local Profile');
       body = `
         <h3 class="card-title"><span>${ar ? 'الإعدادات والحساب' : 'Settings & Account'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div class="settings-sheet-grid">
@@ -3097,11 +3904,14 @@
               <div>
                 <div style="font-weight:700;font-size:14px">${esc(state.profile.name)}</div>
                 <div class="muted" dir="ltr">${esc(accountLabel)}</div>
+                <div class="muted" style="font-size:12px;margin-top:3px">${t.planLabel}: <strong>${esc(planLabel)}</strong></div>
               </div>
-              <span class="badge ${signedIn ? 'ok' : ''}">${signedIn ? (ar ? 'موثّق' : 'Synced') : (ar ? 'محلي' : 'Local')}</span>
+              <span class="badge ${syncBadgeCls}">${esc(syncBadgeTxt)}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-sm" style="flex:1" data-act="open-modal" data-modal="auth">${ico('cloud', 15)} ${ar ? 'الحساب والمزامنة السحابية' : 'Account & Cloud Sync'}</button>
+              <button class="btn btn-sm" style="flex:1" data-act="open-modal" data-modal="auth">${ico('cloud', 15)} ${t.authTitle}</button>
+              ${signedIn && (st === 'error' || ui.cloudSync.pendingCount > 0 || !ui.cloudSync.online)
+                ? `<button class="btn btn-sm btn-secondary" data-act="retry-cloud-sync">${ico('refresh', 14)} ${t.retrySync}</button>` : ''}
               ${signedIn ? `<button class="btn btn-sm btn-danger" data-act="auth-signout">${ico('logOut', 14)} ${ar ? 'خروج' : 'Sign Out'}</button>` : ''}
             </div>
           </div>
@@ -3137,8 +3947,8 @@
         </div>`;
     } else if (ui.modal.type === 'ex-detail') {
       const ex = getExerciseInfo(ui.modal.id);
-      const { exercises: activeList } = getActiveDayExercises();
-      const alreadyInDay = activeList.some((x) => (state.customSwaps[`${state.splitId}_${state.dayIdx}_${x.id}`] || x.id) === ex.id);
+      const spec = getCurrentSessionSpec();
+      const alreadyInDay = spec.exercises.some((x) => (spec.mode === 'routine' ? (state.customSwaps[`${spec.prefixKey}_${x.id}`] || x.id) : x.id) === ex.id);
       body = `
         <h3 class="card-title"><span>${esc(ar ? ex.name_ar : ex.name_en)}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <img src="${ex.image_url}" alt="${esc(ar ? ex.name_ar : ex.name_en)}" style="width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid var(--outline);margin-bottom:8px"/>
@@ -3150,7 +3960,7 @@
         <h4 style="margin:10px 0 4px">${ar ? 'ملاحظات الأمان والتركيز' : 'Form Cues'}</h4>
         <ul style="margin:0;padding-inline-start:20px;font-size:13px;color:var(--emerald)">${(ex.form_cues || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-          ${!alreadyInDay ? `<button class="btn btn-sm btn-emerald" style="flex:1" data-act="add-ex-today" data-id="${esc(ex.id)}">+ ${ar ? 'أضف لتمرين اليوم' : 'Add to Today'}</button>` : ''}
+          ${!alreadyInDay ? `<button class="btn btn-sm btn-emerald" style="flex:1" data-act="add-ex-today" data-id="${esc(ex.id)}">${ico('plus', 14)} ${(ui.workoutActive && ui.workoutMode === 'empty') ? t.addExToSession : (ar ? 'أضف لتمرين اليوم' : 'Add to Today')}</button>` : ''}
           <button class="btn btn-sm" style="flex:1" data-act="open-pose" data-pose="${mapExerciseIdToPose(ex.id)}">${ico('camera', 15)} ${t.poseCamBtn}</button>
           ${ex.is_custom ? `<button class="btn btn-sm btn-danger" aria-label="${ar ? 'حذف التمرين المخصص' : 'Delete custom exercise'}" data-act="delete-custom-ex" data-id="${esc(ex.id)}">${ico('x', 15)}</button>` : ''}
           <button class="btn btn-sm btn-secondary" data-act="close-modal">${t.close}</button>
@@ -3186,10 +3996,10 @@
           <div class="stat-box"><div class="stat-label">${ar ? 'التماثل' : 'Symmetry'}</div><div class="stat-val" style="font-size:15px" id="pose-sym">${ui.pose.metrics.symmetryDelta}°</div></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          ${!ui.pose.running ? `<button class="btn btn-emerald" style="flex:1" data-act="start-pose-cam">▶ ${ar ? 'تشغيل الكاميرا' : 'Start Camera'}</button>`
-            : `<button class="btn btn-danger" style="flex:1" data-act="stop-pose-cam">⏹ ${ar ? 'إيقاف' : 'Stop'}</button>`}
-          <button class="btn btn-secondary" data-act="flip-pose-cam">🔄 ${ar ? 'تبديل الكاميرا' : 'Flip'}</button>
-          <button id="pose-voice-btn" class="btn btn-secondary" aria-label="${ar ? 'تبديل الإرشاد الصوتي' : 'Toggle voice cues'}" data-act="toggle-pose-voice">${ui.pose.voice ? '🔊' : '🔇'}</button>
+          ${!ui.pose.running ? `<button class="btn btn-emerald" style="flex:1" data-act="start-pose-cam">${ico('play', 15)} ${ar ? 'تشغيل الكاميرا' : 'Start Camera'}</button>`
+            : `<button class="btn btn-danger" style="flex:1" data-act="stop-pose-cam">${ico('square', 15)} ${ar ? 'إيقاف' : 'Stop'}</button>`}
+          <button class="btn btn-secondary" data-act="flip-pose-cam">${ico('refresh', 15)} ${ar ? 'تبديل الكاميرا' : 'Flip'}</button>
+          <button id="pose-voice-btn" class="btn btn-secondary" aria-label="${ar ? 'تبديل الإرشاد الصوتي' : 'Toggle voice cues'}" data-act="toggle-pose-voice">${ico(ui.pose.voice ? 'volume' : 'volumeOff', 16)}</button>
         </div>`;
     } else if (ui.modal.type === 'custom-ex') {
       body = `
@@ -3224,7 +4034,7 @@
         </div>
         <div id="bc-cam-wrap" style="display:none;margin-bottom:8px">
           <video id="bc-video" autoplay playsinline muted style="width:100%;max-height:200px;border-radius:12px;background:#000;object-fit:cover"></video>
-          <button class="btn btn-sm btn-danger" style="width:100%;margin-top:6px" data-act="stop-bc-cam">⏹ ${ar ? 'إيقاف الكاميرا' : 'Stop Camera'}</button>
+          <button class="btn btn-sm btn-danger" style="width:100%;margin-top:6px" data-act="stop-bc-cam">${ico('square', 14)} ${ar ? 'إيقاف الكاميرا' : 'Stop Camera'}</button>
         </div>
         <div class="chip-row" style="margin-bottom:8px">
           ${quickCodes.map(([code, lbl]) => `<button class="chip" data-act="pick-bc" data-code="${code}">${esc(lbl)}</button>`).join('')}
@@ -3276,7 +4086,7 @@
         <h3 class="card-title"><span>${t.tempoBtn}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <p class="muted">${ar ? '3 ثوانٍ نزول سلبي (Eccentric) • 1 ثانية ثبات • 1 ثانية صعود انفجاري' : '3s Eccentric • 1s Pause • 1s Concentric'}</p>
         <div class="amaino-motion-track" style="margin:12px 0"><div class="amaino-motion-dot"></div></div>
-        <button class="btn btn-emerald" style="width:100%" data-act="beep-tempo">🔊 ${ar ? 'نغمة إيقاع' : 'Play Cue Beep'}</button>`;
+        <button class="btn btn-emerald" style="width:100%" data-act="beep-tempo">${ico('volume', 15)} ${ar ? 'نغمة إيقاع' : 'Play Cue Beep'}</button>`;
     } else if (ui.modal.type === 'swap') {
       const orig = ui.modal.orig;
       const info = getExerciseInfo(orig);
@@ -3288,20 +4098,21 @@
         </div>`;
     } else if (ui.modal.type === 'profile') {
       const p = state.profile;
+      const normGoal = normalizeGoal(p.goal);
       body = `
         <h3 class="card-title"><span>${t.profileTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
-          <input id="pr-name" class="input" value="${esc(p.name)}" placeholder="${ar ? 'الاسم' : 'Name'}"/>
+          <input id="pr-name" class="input" maxlength="80" value="${esc(p.name)}" placeholder="${ar ? 'الاسم' : 'Name'}"/>
           <div class="grid-2">
-            <div><label class="field-label">${ar ? 'الوزن (كجم)' : 'Weight'}</label><input id="pr-w" type="number" class="input" value="${p.weightKg}"/></div>
-            <div><label class="field-label">${ar ? 'الطول (سم)' : 'Height'}</label><input id="pr-h" type="number" class="input" value="${p.heightCm}"/></div>
-            <div><label class="field-label">${ar ? 'العمر' : 'Age'}</label><input id="pr-age" type="number" class="input" value="${p.age}"/></div>
-            <div><label class="field-label">${ar ? 'ساعات النوم' : 'Sleep (h)'}</label><input id="pr-sleep" type="number" step="0.5" class="input" value="${p.sleepHours}"/></div>
+            <div><label class="field-label">${ar ? 'الوزن (كجم)' : 'Weight'}</label><input id="pr-w" type="number" min="25" max="300" step="0.1" class="input" value="${p.weightKg}"/></div>
+            <div><label class="field-label">${ar ? 'الطول (سم)' : 'Height'}</label><input id="pr-h" type="number" min="100" max="250" step="0.5" class="input" value="${p.heightCm}"/></div>
+            <div><label class="field-label">${ar ? 'العمر' : 'Age'}</label><input id="pr-age" type="number" min="13" max="100" class="input" value="${p.age}"/></div>
+            <div><label class="field-label">${ar ? 'ساعات النوم' : 'Sleep (h)'}</label><input id="pr-sleep" type="number" min="0" max="24" step="0.5" class="input" value="${p.sleepHours}"/></div>
           </div>
           <select id="pr-goal" class="input">
-            <option value="cut" ${p.goal === 'cut' ? 'selected' : ''}>${ar ? 'تنشيف وحرق دهون' : 'Cut (Fat Loss)'}</option>
-            <option value="maintain" ${p.goal === 'maintain' ? 'selected' : ''}>${ar ? 'ثبات ولياقة' : 'Maintain'}</option>
-            <option value="bulk" ${p.goal === 'bulk' ? 'selected' : ''}>${ar ? 'ضخامة عضلية' : 'Bulk (Muscle Gain)'}</option>
+            <option value="cut" ${normGoal === 'cut' ? 'selected' : ''}>${ar ? 'تنشيف وحرق دهون' : 'Cut (Fat Loss)'}</option>
+            <option value="maint" ${normGoal === 'maint' ? 'selected' : ''}>${ar ? 'ثبات ولياقة' : 'Maintain'}</option>
+            <option value="bulk" ${normGoal === 'bulk' ? 'selected' : ''}>${ar ? 'ضخامة عضلية' : 'Bulk (Muscle Gain)'}</option>
           </select>
           <button class="btn btn-emerald" data-act="save-profile">${t.save}</button>
         </div>`;
@@ -3319,121 +4130,77 @@
         </div>`;
     } else if (ui.modal.type === 'auth') {
       const a = ui.auth;
-      const hasSbConfig = Boolean(state.cloud.supabaseUrl && state.cloud.supabaseAnon);
       const isSignedIn = Boolean(state.cloud.userId);
       const dis = a.busy ? 'disabled' : '';
-      const ccOpts = [['+20', '🇪🇬 +20'], ['+966', '🇸🇦 +966'], ['+971', '🇦🇪 +971'], ['+965', '🇰🇼 +965'], ['+1', '🇺🇸 +1']]
-        .map(([v, l]) => `<option value="${v}" ${a.countryCode === v ? 'selected' : ''}>${l}</option>`).join('');
+      const planLabel = state.plan === 'pro' ? t.planPro : state.plan === 'coach' ? t.planCoach : t.planFree;
+      const st = ui.cloudSync.status;
+      const syncStatusTxt = (!ui.cloudSync.online || st === 'offline') ? t.syncOffline
+        : st === 'loading' ? t.syncLoading
+        : st === 'saving' ? t.syncSaving
+        : st === 'error' ? (ui.cloudSync.error || t.syncError)
+        : t.syncSynced;
 
       let authMainHtml = '';
       if (isSignedIn) {
         authMainHtml = `
           <div class="stat-box" style="margin-bottom:10px;border-color:rgba(16,185,129,0.5)">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="badge ok">${ar ? 'حساب موثّق ومسجل دخول' : 'Verified & Signed In'}</span>
+              <span class="badge ok">${ar ? 'حساب موثّق ومتزامن' : 'Verified & Cloud Linked'}</span>
               <span class="badge">${esc((state.cloud.authProvider || 'email').toUpperCase())}</span>
+              <span class="badge info">${esc(t.planLabel)}: ${esc(planLabel)}</span>
             </div>
-            <div style="margin-top:8px;font-size:13px;font-weight:700" dir="ltr">${esc(state.cloud.email || state.cloud.phone || state.cloud.userId)}</div>
+            <div style="margin-top:8px;font-size:13px;font-weight:700" dir="ltr">${esc(state.cloud.email || state.cloud.userId)}</div>
             <div class="muted" style="margin-top:3px">${ar ? 'الصلاحية:' : 'Role:'} ${state.role === 'coach' ? (ar ? 'مدرب' : 'Coach') : (ar ? 'متدرب' : 'Trainee')}</div>
-            <button class="btn btn-danger btn-sm" style="margin-top:10px;width:100%" data-act="auth-signout" ${dis}>${ar ? 'تسجيل الخروج' : 'Sign Out'}</button>
+            <div class="muted" style="margin-top:4px;font-size:12px">${esc(syncStatusTxt)}</div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" style="flex:1" data-act="retry-cloud-sync" ${dis}>${ico('refresh', 14)} ${ar ? 'مزامنة الآن' : 'Sync Now'}</button>
+              <button class="btn btn-danger btn-sm" style="flex:1" data-act="auth-signout" ${dis}>${ico('logOut', 14)} ${ar ? 'تسجيل الخروج' : 'Sign Out'}</button>
+            </div>
           </div>`;
       } else {
         authMainHtml = `
-          <div class="chip-row" style="margin-bottom:10px">
-            <button class="chip ${a.tab === 'email' ? 'active' : ''}" data-act="auth-tab" data-tab="email">📧 ${ar ? 'إيميل / Google' : 'Email / Google'}</button>
-            <button class="chip ${a.tab === 'phone' ? 'active' : ''}" data-act="auth-tab" data-tab="phone">📱 ${ar ? 'رقم الهاتف (SMS)' : 'Phone (SMS)'}</button>
-          </div>
-
-          ${a.tab === 'phone' ? `
-            <div style="display:grid;gap:8px">
-              <div class="chip-row" style="margin:0">
-                <button class="chip ${a.role === 'trainee' ? 'active' : ''}" data-act="auth-role" data-role="trainee">🏋️ ${ar ? 'متدرب' : 'Trainee'}</button>
-                <button class="chip ${a.role === 'coach' ? 'active' : ''}" data-act="auth-role" data-role="coach">🎓 ${ar ? 'مدرب' : 'Coach'}</button>
-              </div>
-              ${!a.sentPhone ? `
-                <div class="grid-2" style="gap:8px">
-                  <div><label class="field-label">${ar ? 'مفتاح الدولة' : 'Country'}</label><select id="auth-cc" class="input">${ccOpts}</select></div>
-                  <div><label class="field-label">${ar ? 'رقم الموبايل' : 'Mobile Number'}</label><input id="auth-phone" type="tel" dir="ltr" class="input" value="${esc(a.phoneInput)}" placeholder="01012345678"/></div>
-                </div>
-                <p class="muted" style="margin:0;font-size:12px">${ar ? 'ملاحظة: لوصول رسالة SMS حقيقية على خطك، فعّل Phone Auth واربط مزود SMS (مثل Twilio أو Vonage) داخل مشروع Supabase.' : 'Note: Real carrier SMS requires enabling Phone Auth + Twilio/Vonage in your Supabase Dashboard.'}</p>
-                <button class="btn btn-emerald" data-act="auth-send-sms" ${dis}>📩 ${ar ? 'إرسال رسالة SMS على خطي' : 'Send Real SMS Code'}</button>
-              ` : `
-                <div class="stat-box"><div class="muted">${ar ? 'تم إرسال رسالة SMS إلى:' : 'SMS sent to:'}</div><strong dir="ltr">${esc(a.sentPhone)}</strong></div>
-                <div>
-                  <label class="field-label">${ar ? 'كود التحقق (6 أرقام)' : '6-Digit Verification Code'}</label>
-                  <input id="auth-sms-code" type="text" inputmode="numeric" dir="ltr" maxlength="6" class="input" placeholder="123456" style="text-align:center;font-size:18px;letter-spacing:4px"/>
-                </div>
-                <button class="btn btn-emerald" data-act="auth-verify-sms" ${dis}>✅ ${ar ? 'تأكيد الكود والدخول' : 'Verify Code & Sign In'}</button>
-                <div style="display:flex;gap:8px">
-                  <button id="auth-resend-sms-btn" class="btn btn-secondary btn-sm" style="flex:1" data-act="auth-resend-sms" ${a.cooldown > 0 || a.busy ? 'disabled' : ''}>${a.cooldown > 0 ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${a.cooldown}s` : (ar ? 'إعادة إرسال SMS' : 'Resend SMS')}</button>
-                  <button class="btn btn-secondary btn-sm" data-act="auth-change-phone" ${dis}>${ar ? 'تغيير الرقم' : 'Change Number'}</button>
-                </div>
-              `}
+          <div style="display:grid;gap:8px">
+            <div class="segmented-control" role="tablist">
+              <button class="segmented-btn ${a.emailMode === 'signin' ? 'active' : ''}" data-act="auth-email-mode" data-mode="signin">${ar ? 'تسجيل دخول' : 'Sign In'}</button>
+              <button class="segmented-btn ${a.emailMode === 'signup' ? 'active' : ''}" data-act="auth-email-mode" data-mode="signup">${ar ? 'حساب جديد' : 'Create Account'}</button>
+              <button class="segmented-btn ${a.emailMode === 'reset' ? 'active' : ''}" data-act="auth-email-mode" data-mode="reset">${ar ? 'نسيت كلمة المرور' : 'Reset'}</button>
             </div>
-          ` : `
-            <div style="display:grid;gap:8px">
-              <div class="chip-row" style="margin:0">
-                <button class="chip ${a.emailMode === 'signin' ? 'active' : ''}" data-act="auth-email-mode" data-mode="signin">${ar ? 'تسجيل دخول' : 'Sign In'}</button>
-                <button class="chip ${a.emailMode === 'signup' ? 'active' : ''}" data-act="auth-email-mode" data-mode="signup">${ar ? 'حساب جديد' : 'Create Account'}</button>
+            ${a.emailMode === 'signup' ? `
+              <input id="auth-name" class="input" maxlength="80" value="${esc(a.fullNameInput)}" placeholder="${ar ? 'الاسم الكامل' : 'Full Name'}"/>
+              <div class="grid-2" style="gap:8px">
+                <button class="chip ${a.role === 'trainee' ? 'active' : ''}" style="justify-content:center" data-act="auth-role" data-role="trainee">${ico('dumbbell', 15)} <span>${ar ? 'متدرب' : 'Trainee'}</span></button>
+                <button class="chip ${a.role === 'coach' ? 'active' : ''}" style="justify-content:center" data-act="auth-role" data-role="coach">${ico('shield', 15)} <span>${ar ? 'مدرب' : 'Coach'}</span></button>
               </div>
-              ${a.emailMode === 'signup' ? `
-                <input id="auth-name" class="input" value="${esc(a.fullNameInput)}" placeholder="${ar ? 'الاسم الكامل' : 'Full Name'}"/>
-                <div class="chip-row" style="margin:0">
-                  <button class="chip ${a.role === 'trainee' ? 'active' : ''}" data-act="auth-role" data-role="trainee">🏋️ ${ar ? 'متدرب' : 'Trainee'}</button>
-                  <button class="chip ${a.role === 'coach' ? 'active' : ''}" data-act="auth-role" data-role="coach">🎓 ${ar ? 'مدرب' : 'Coach'}</button>
-                </div>
-              ` : ''}
-              <input id="auth-email" type="email" dir="ltr" class="input" value="${esc(a.emailInput)}" placeholder="you@gmail.com"/>
-              ${!a.emailOtpSent ? `
-                <input id="auth-pass" type="password" class="input" value="${esc(a.passInput)}" placeholder="${ar ? 'كلمة المرور (6 أحرف+)' : 'Password (6+ chars)'}"/>
-                <button class="btn" data-act="auth-email-submit" ${dis}>${a.emailMode === 'signin' ? (ar ? 'دخول بالبريد' : 'Sign In with Email') : (ar ? 'إنشاء حساب وإرسال رابط التفعيل' : 'Create Account & Send Verification')}</button>
-                ${a.emailMode === 'signin' ? `
-                  <button id="auth-send-eotp-btn" class="btn btn-secondary btn-sm" data-act="auth-send-email-otp" ${a.cooldown > 0 || a.busy ? 'disabled' : ''}>${a.cooldown > 0 ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${a.cooldown}s` : (ar ? '📩 إرسال كود تحقق 6 أرقام للإيميل' : '📩 Send 6-Digit Email Code')}</button>
-                ` : ''}
-              ` : `
-                <input id="auth-email-otp" type="text" inputmode="numeric" dir="ltr" maxlength="6" class="input" placeholder="123456" style="text-align:center;font-size:18px;letter-spacing:4px"/>
-                <button class="btn btn-emerald" data-act="auth-verify-email-otp" ${dis}>✅ ${ar ? 'تأكيد كود الإيميل والدخول' : 'Verify Email Code'}</button>
-                <button class="btn btn-secondary btn-sm" data-act="auth-cancel-eotp" ${dis}>${ar ? 'العودة لكلمة المرور' : 'Back to Password'}</button>
-              `}
-              ${a.pendingConfirmEmail && a.emailMode === 'signup' ? `
-                <div class="stat-box" style="border-color:rgba(16,185,129,0.45)">
-                  <div class="muted" style="margin-bottom:6px">${ar ? 'تم إرسال رسالة تأكيد على إيميلك — افتح الإيميل واضغط رابط التفعيل.' : 'Verification email sent — open your inbox and click the confirmation link.'}</div>
-                  <button id="auth-resend-email-btn" class="btn btn-secondary btn-sm" style="width:100%" data-act="auth-resend-confirm" ${a.cooldown > 0 || a.busy ? 'disabled' : ''}>${a.cooldown > 0 ? `${ar ? 'إعادة الإرسال خلال' : 'Resend in'} ${a.cooldown}s` : (ar ? 'إعادة إرسال رابط التفعيل' : 'Resend Verification Email')}</button>
-                </div>
-              ` : ''}
-              <div style="text-align:center;margin:4px 0" class="muted">${ar ? 'أو' : 'OR'}</div>
-              <button class="btn btn-secondary" data-act="auth-google" ${dis}>🔵 ${ar ? 'المتابعة بحساب Google' : 'Continue with Google'}</button>
-            </div>
-          `}
-        `;
+            ` : ''}
+            <input id="auth-email" type="email" dir="ltr" class="input" value="${esc(a.emailInput)}" placeholder="you@gmail.com"/>
+            ${a.emailMode !== 'reset' ? `
+              <input id="auth-pass" type="password" class="input" value="${esc(a.passInput)}" placeholder="${ar ? 'كلمة المرور (6 أحرف+)' : 'Password (6+ chars)'}"/>
+            ` : ''}
+            <button class="btn" data-act="auth-email-submit" ${dis}>
+              ${ico('mail', 15)}
+              <span>${a.emailMode === 'signin' ? (ar ? 'دخول بالبريد' : 'Sign In with Email') : a.emailMode === 'signup' ? (ar ? 'إنشاء حساب سحابي' : 'Create Cloud Account') : (ar ? 'إرسال رابط إعادة التعيين' : 'Send Reset Link')}</span>
+            </button>
+            ${a.emailMode === 'signin' ? `
+              <button class="btn btn-secondary btn-sm" data-act="auth-email-mode" data-mode="reset" ${dis}>${ar ? 'نسيت كلمة المرور؟' : 'Forgot Password?'}</button>
+            ` : ''}
+            <div style="text-align:center;margin:4px 0" class="muted">${ar ? 'أو' : 'OR'}</div>
+            <button class="btn btn-secondary" data-act="auth-google" ${dis}>${ico('globe', 15)} <span>${ar ? 'المتابعة بحساب Google' : 'Continue with Google'}</span></button>
+          </div>`;
       }
 
       body = `
         <h3 class="card-title"><span>${t.authTitle}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
-        ${!hasSbConfig ? `<div class="pose-feedback warn" style="margin:0 0 10px 0">${ar ? 'للتسجيل الفعلي بجوجل والإيميل و SMS، أدخل Supabase Anon Key في إعدادات السحابة بالأسفل واضغط حفظ.' : 'To enable Google, Email & SMS auth, enter your Supabase Anon Key in Cloud Settings below and Save.'}</div>` : ''}
         ${a.authError ? `<div class="pose-feedback error" style="margin:0 0 10px 0">${ico('x', 15)} <span>${esc(a.authError)}</span></div>` : ''}
-        ${authMainHtml}
-        <hr style="border:none;border-top:1px solid var(--outline);margin:12px 0"/>
-        <button class="btn btn-secondary btn-sm" style="width:100%" data-act="auth-toggle-config">${ico('settings', 15)} ${ar ? 'إعدادات Supabase & Gemini API Key' : 'Supabase & Gemini API Key Settings'} ${(!hasSbConfig || a.showConfig) ? '▲' : '▼'}</button>
-        ${(!hasSbConfig || a.showConfig) ? `
-          <div style="display:grid;gap:8px;margin-top:8px">
-            <input id="cl-url" class="input" value="${esc(state.cloud.supabaseUrl)}" placeholder="Supabase URL"/>
-            <input id="cl-anon" class="input" value="${esc(state.cloud.supabaseAnon)}" placeholder="Supabase Anon Key"/>
-            <details style="background:var(--surface-var);border:1px solid var(--outline);border-radius:12px;padding:8px 10px">
-              <summary style="cursor:pointer;font-size:12px;font-weight:700">${ar ? 'خيار متقدم: مفتاح Gemini الشخصي' : 'Advanced: Personal Gemini Key'}</summary>
-              <input id="cl-gem" type="password" class="input" style="margin-top:8px" value="${esc(state.cloud.geminiKey)}" placeholder="Gemini API Key (Optional)"/>
-            </details>
-            <button class="btn btn-emerald" data-act="save-cloud">${t.save}</button>
-          </div>
-        ` : ''}`;
+        ${a.authInfo ? `<div class="pose-feedback good" style="margin:0 0 10px 0">${ico('check', 15)} <span>${esc(a.authInfo)}</span></div>` : ''}
+        ${authMainHtml}`;
     } else if (ui.modal.type === 'new-client') {
       body = `
         <h3 class="card-title"><span>${ar ? 'إضافة متدرب جديد' : 'Add New Client'}</span> <button class="btn btn-sm btn-secondary" data-act="close-modal" aria-label="${t.close}">${ico('x', 15)}</button></h3>
         <div style="display:grid;gap:8px">
-          <input id="nc-name" class="input" placeholder="${ar ? 'اسم المتدرب' : 'Client Name'}"/>
+          <input id="nc-name" class="input" maxlength="80" placeholder="${ar ? 'اسم المتدرب' : 'Client Name'}"/>
           <div class="grid-2">
-            <input id="nc-w" type="number" class="input" placeholder="${ar ? 'الوزن (كجم)' : 'Weight (kg)'}" value="80"/>
-            <input id="nc-cal" type="number" class="input" placeholder="${ar ? 'السعرات' : 'Target kcal'}" value="2400"/>
+            <input id="nc-w" type="number" min="25" max="300" step="0.1" class="input" placeholder="${ar ? 'الوزن (كجم)' : 'Weight (kg)'}" value="80"/>
+            <input id="nc-cal" type="number" min="800" max="8000" class="input" placeholder="${ar ? 'السعرات' : 'Target kcal'}" value="2400"/>
           </div>
           <button class="btn btn-emerald" data-act="save-new-client">${t.save}</button>
         </div>`;
@@ -3446,7 +4213,19 @@
     const t = DICT[state.lang];
     const ar = state.lang === 'ar';
     const signedIn = Boolean(state.cloud.userId);
-    const accountLabel = state.cloud.email || state.cloud.phone || (ar ? 'حساب محلي' : 'Local Profile');
+    const st = ui.cloudSync.status;
+    const syncBadgeCls = !signedIn ? ''
+      : (!ui.cloudSync.online || st === 'offline' || st === 'saving' || st === 'loading') ? 'warn'
+      : st === 'error' ? 'err'
+      : 'ok';
+    const syncBadgeTxt = !signedIn ? (ar ? 'محلي' : 'Local')
+      : (!ui.cloudSync.online || st === 'offline') ? (ar ? 'أوفلاين' : 'Offline')
+      : st === 'loading' ? (ar ? 'جاري التحميل' : 'Loading')
+      : st === 'saving' ? (ar ? 'جاري الحفظ' : 'Saving')
+      : st === 'error' ? (ar ? 'خطأ' : 'Error')
+      : t.syncSynced;
+    const planLabel = state.plan === 'pro' ? t.planPro : state.plan === 'coach' ? t.planCoach : t.planFree;
+    const accountLabel = state.cloud.email || (ar ? 'حساب محلي' : 'Local Profile');
 
     return `
       <h2 class="page-title">${t.moreTitle}</h2>
@@ -3525,16 +4304,19 @@
         </section>
 
         <section class="bento-tile bento-span-12">
-          <h3 class="card-title"><span>${ar ? 'الحساب والمزامنة السحابية' : 'Account & Cloud Sync'}</span> <span class="badge ${signedIn ? 'ok' : ''}">${signedIn ? (ar ? 'موثّق' : 'Synced') : (ar ? 'محلي' : 'Local')}</span></h3>
+          <h3 class="card-title"><span>${t.authTitle}</span> <span class="badge ${syncBadgeCls}">${esc(syncBadgeTxt)}</span></h3>
           <div class="stat-box settings-account-card">
             <div class="settings-account-head">
               <div>
                 <div style="font-weight:700;font-size:14px">${esc(state.profile.name)}</div>
                 <div class="muted" dir="ltr">${esc(accountLabel)}</div>
+                <div class="muted" style="font-size:12px;margin-top:3px">${t.planLabel}: <strong>${esc(planLabel)}</strong></div>
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn btn-sm" style="flex:1" data-act="open-modal" data-modal="auth">${ico('cloud', 16)} ${t.authTitle}</button>
+              ${signedIn && (st === 'error' || ui.cloudSync.pendingCount > 0 || !ui.cloudSync.online)
+                ? `<button class="btn btn-sm btn-secondary" data-act="retry-cloud-sync">${ico('refresh', 14)} ${t.retrySync}</button>` : ''}
               ${signedIn ? `<button class="btn btn-sm btn-danger" data-act="auth-signout">${ico('logOut', 15)} ${ar ? 'تسجيل الخروج' : 'Sign Out'}</button>` : ''}
             </div>
           </div>
@@ -3560,15 +4342,15 @@
           ['progress', 'trend', t.navProgress],
           ['more', 'more', t.navMore],
         ];
-    const inWorkout = !isCoachBar && state.tab === 'plan' && state.planSubTab === 'routine';
-    const dockedRest = (!inWorkout && ui.restRemaining > 0) ? renderRestTimerBar(false) : '';
+    const inWorkout = !isCoachBar && state.tab === 'plan' && state.planSubTab === 'routine' && ui.workoutActive && ui.inWorkoutScreen;
+    const dockedBar = (!inWorkout && (ui.workoutActive || ui.restRemaining > 0)) ? renderDockedWorkoutBar() : '';
     const activeKey = isCoachBar
       ? (state.tab === 'more' ? 'more' : ui.coachPortalTab)
       : (state.tab === 'coach' ? (ui.lastMainTab || 'home') : state.tab);
     const actName = isCoachBar ? 'coach-nav' : 'set-tab';
 
     return `
-      ${dockedRest}
+      ${dockedBar}
       <nav class="bottom-nav" aria-label="${ar ? 'التنقل الرئيسي' : 'Main Navigation'}">
         ${items.map(([id, ic, lbl]) => `
           <button class="bottom-nav-btn ${activeKey === id ? 'active' : ''}" data-act="${actName}" data-tab="${id}" aria-label="${lbl}" aria-current="${activeKey === id ? 'page' : 'false'}">
@@ -3662,7 +4444,10 @@
     else if (state.tab === 'progress') mainHtml = renderProgress();
     else if (state.tab === 'clients') mainHtml = state.role === 'coach' ? renderCoachPortal() : renderHome();
 
-    document.getElementById('app').innerHTML = renderTopBar() + mainHtml + renderBottomNav();
+    if (ui.workoutActive) startWorkoutClock();
+    else stopWorkoutClock();
+
+    document.getElementById('app').innerHTML = renderTopBar() + renderSyncBanner() + mainHtml + renderBottomNav();
     renderModal();
 
     const aiBox = document.getElementById('ai-chat-box');
@@ -3792,31 +4577,14 @@
     const rec = calculateMuscleRecovery();
     let reply = '';
     const systemPrompt = `You are Amaino Lab fitness coach. Respond concisely in ${ar ? 'Egyptian Arabic' : 'English'}. User macros: ${eff.calories} kcal, ${eff.protein}g protein.`;
-    if (state.cloud.geminiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.cloud.geminiKey)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `${systemPrompt} Question: ${q}` }] }] })
-        });
-        const j = await res.json();
-        reply = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      } catch {}
-    } else if (state.cloud.supabaseUrl && state.cloud.supabaseAnon) {
-      try {
-        const res = await fetch(`${state.cloud.supabaseUrl.replace(/\/$/, '')}/functions/v1/gemini-proxy`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: state.cloud.supabaseAnon,
-            Authorization: `Bearer ${state.cloud.supabaseAnon}`,
-          },
-          body: JSON.stringify({ mode: 'chat', prompt: q, systemContext: systemPrompt, lang: state.lang })
-        });
-        if (res.ok) {
-          const j = await res.json();
-          reply = j?.text || j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        }
-      } catch {}
+    if (ui.cloudSync.online && state.cloud.userId) {
+      const proxyRes = await invokeGeminiProxy({
+        mode: 'chat',
+        prompt: q,
+        systemContext: systemPrompt,
+        lang: ar ? 'ar' : 'en'
+      });
+      reply = String(proxyRes?.text || '').trim();
     }
     if (!reply) {
       const low = q.toLowerCase();
@@ -3853,10 +4621,10 @@
       return;
     }
 
-    if (act === 'toggle-lang') { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); }
-    else if (act === 'set-lang') { state.lang = btn.dataset.val === 'en' ? 'en' : 'ar'; saveState(); render(); }
-    else if (act === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); }
-    else if (act === 'set-theme') { state.theme = btn.dataset.val === 'light' ? 'light' : 'dark'; saveState(); render(); }
+    if (act === 'toggle-lang') { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); queueProfileSync(); render(); }
+    else if (act === 'set-lang') { state.lang = btn.dataset.val === 'en' ? 'en' : 'ar'; saveState(); queueProfileSync(); render(); }
+    else if (act === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); queueProfileSync(); render(); }
+    else if (act === 'set-theme') { state.theme = btn.dataset.val === 'light' ? 'light' : 'dark'; saveState(); queueProfileSync(); render(); }
     else if (act === 'toggle-role') {
       state.role = state.role === 'trainee' ? 'coach' : 'trainee';
       if (state.role === 'trainee') {
@@ -3868,7 +4636,7 @@
         ui.clientSubView = null;
         state.tab = 'clients';
       }
-      saveState(); render();
+      saveState(); queueProfileSync(); render();
     }
     else if (act === 'set-role') {
       state.role = btn.dataset.val === 'coach' ? 'coach' : 'trainee';
@@ -3881,7 +4649,7 @@
         ui.clientSubView = null;
         state.tab = 'clients';
       }
-      saveState(); render();
+      saveState(); queueProfileSync(); render();
     }
     else if (act === 'set-tab') {
       const dest = btn.dataset.tab;
@@ -3933,81 +4701,179 @@
     }
     else if (act === 'client-subview') { ui.clientSubView = btn.dataset.sub; render(); }
     else if (act === 'back-client-overview') { ui.clientSubView = null; render(); }
+    else if (act === 'start-today-workout') {
+      ui.coachMode = false;
+      if (!ui.workoutActive || ui.workoutMode !== 'routine') {
+        ui.workoutActive = true;
+        ui.workoutMode = 'routine';
+        ui.sessionStartMs = Date.now();
+      }
+      ui.inWorkoutScreen = true;
+      state.tab = 'plan';
+      state.planSubTab = 'routine';
+      startWorkoutClock();
+      saveState(); render();
+    }
+    else if (act === 'start-empty-workout') {
+      ui.coachMode = false;
+      ui.workoutActive = true;
+      ui.inWorkoutScreen = true;
+      ui.workoutMode = 'empty';
+      ui.emptyExerciseIds = [];
+      ui.sessionStartMs = Date.now();
+      state.tab = 'plan';
+      state.planSubTab = 'routine';
+      startWorkoutClock();
+      saveState(); render();
+    }
+    else if (act === 'start-routine-day') {
+      const sp = btn.dataset.split;
+      const dy = Number(btn.dataset.day);
+      if (sp) state.splitId = sp;
+      if (Number.isFinite(dy)) state.dayIdx = dy;
+      ui.coachMode = false;
+      ui.workoutActive = true;
+      ui.inWorkoutScreen = true;
+      ui.workoutMode = 'routine';
+      ui.sessionStartMs = Date.now();
+      state.tab = 'plan';
+      state.planSubTab = 'routine';
+      startWorkoutClock();
+      saveState(); queueProfileSync(); render();
+    }
+    else if (act === 'minimize-workout') {
+      ui.inWorkoutScreen = false;
+      render();
+    }
+    else if (act === 'open-add-ex-from-workout') {
+      state.planSubTab = 'library';
+      render();
+    }
     else if (act === 'back-to-workout') {
       ui.coachMode = false;
       state.tab = 'plan';
       state.planSubTab = 'routine';
+      ui.inWorkoutScreen = true;
       saveState(); render();
+    }
+    else if (act === 'clear-lib-filters') {
+      ui.libQuery = '';
+      ui.libMuscle = 'All';
+      ui.libEquip = 'All';
+      ui.libDiff = 'All';
+      ui.libSource = 'All';
+      render();
+    }
+    else if (act === 'clear-food-filters') {
+      ui.foodQuery = '';
+      ui.foodCat = 'all';
+      render();
+    }
+    else if (act === 'focus-quick-log') {
+      document.getElementById('sa-ai-quick-input')?.focus();
+    }
+    else if (act === 'chart-period') {
+      ui.chartPeriod = ['1m', '3m', '1y'].includes(btn.dataset.period) ? btn.dataset.period : '1m';
+      render();
+    }
+    else if (act === 'focus-body-log') {
+      document.getElementById('log-w')?.focus();
     }
     else if (act === 'toggle-home-tools') { ui.toolsExpanded = !ui.toolsExpanded; render(); }
     else if (act === 'launch-formcam') { ui.coachMode = false; state.tab = 'plan'; ui.pose.exercise = 'squat'; ui.modal = { type: 'pose' }; saveState(); render(); }
-    else if (act === 'ob-skip') { state.onboardingDone = true; saveState(); render(); }
-    else if (act === 'ob-role') { state.role = btn.dataset.val; render(); }
-    else if (act === 'ob-goal') { state.profile.goal = btn.dataset.val; render(); }
-    else if (act === 'ob-gender') { state.profile.gender = btn.dataset.val; render(); }
-    else if (act === 'ob-act') { state.profile.activity = Number(btn.dataset.val); render(); }
-    else if (act === 'ob-place') { ui.obPlace = btn.dataset.val; render(); }
+    else if (act === 'ob-skip') { state.onboardingDone = true; saveState(); queueProfileSync(); render(); }
+    else if (act === 'ob-role') { state.role = btn.dataset.val === 'coach' ? 'coach' : 'trainee'; render(); }
+    else if (act === 'ob-goal') { state.profile.goal = normalizeGoal(btn.dataset.val); render(); }
+    else if (act === 'ob-gender') { state.profile.gender = btn.dataset.val === 'female' ? 'female' : 'male'; render(); }
+    else if (act === 'ob-act') { state.profile.activity = clampNum(btn.dataset.val, 1.2, 2.2, 1.55); render(); }
+    else if (act === 'ob-place') { ui.obPlace = ['gym', 'db', 'bw'].includes(btn.dataset.val) ? btn.dataset.val : 'gym'; render(); }
     else if (act === 'ob-back') { ui.onboardingStep = Math.max(1, ui.onboardingStep - 1); render(); }
     else if (act === 'ob-next') {
       if (ui.onboardingStep === 2) {
-        state.profile.age = Math.max(14, Number(document.getElementById('ob-age')?.value || state.profile.age));
-        state.profile.weightKg = Math.max(35, Number(document.getElementById('ob-weight')?.value || state.profile.weightKg));
-        state.profile.heightCm = Math.max(120, Number(document.getElementById('ob-height')?.value || state.profile.heightCm));
+        const chk = validateProfileInputs({
+          name: state.profile.name,
+          age: document.getElementById('ob-age')?.value ?? state.profile.age,
+          weightKg: document.getElementById('ob-weight')?.value ?? state.profile.weightKg,
+          heightCm: document.getElementById('ob-height')?.value ?? state.profile.heightCm,
+          sleepHours: state.profile.sleepHours,
+          goal: state.profile.goal
+        });
+        if (!chk.ok) { showToast(chk.error); return; }
+        state.profile.age = chk.data.age;
+        state.profile.weightKg = chk.data.weightKg;
+        state.profile.heightCm = chk.data.heightCm;
       }
       ui.onboardingStep = Math.min(3, ui.onboardingStep + 1);
       render();
     }
     else if (act === 'ob-finish') {
       state.splitId = ui.obPlace === 'gym' ? 'ul4' : 'home3';
+      state.equip = ui.obPlace === 'gym' ? 'all' : ui.obPlace;
       state.mesoWeek = 1;
       state.onboardingDone = true;
       state.tab = 'home';
       saveState();
+      queueProfileSync();
       render();
       showToast(ar ? 'تم تجهيز خطتك والأسبوع الأول بنجاح!' : 'Week 1 plan ready!');
     }
     else if (act === 'set-plan-sub') { state.planSubTab = btn.dataset.sub; saveState(); render(); }
-    else if (act === 'set-day') { state.dayIdx = Number(btn.dataset.idx); saveState(); render(); }
+    else if (act === 'set-day') { state.dayIdx = clampInt(btn.dataset.idx, 0, 10, 0); saveState(); queueProfileSync(); render(); }
     else if (act === 'toggle-focus') { ui.focusMode = !ui.focusMode; render(); }
     else if (act === 'water-delta') {
       const cur = state.waterCupsByDate[todayISO()] || 0;
-      state.waterCupsByDate[todayISO()] = Math.max(0, cur + Number(btn.dataset.delta));
-      saveState(); render();
+      state.waterCupsByDate[todayISO()] = Math.max(0, Math.min(20, cur + Number(btn.dataset.delta)));
+      saveState(); queueProfileSync(); render();
     }
     else if (act === 'inc-challenge') {
       const k = btn.dataset.key;
       state.challenges[k] = Math.min(30, (state.challenges[k] || 0) + 1);
-      saveState(); render();
+      saveState(); queueProfileSync(); render();
     }
     else if (act === 'send-coach-reply') {
       const inp = document.getElementById('home-reply-input');
-      if (inp && inp.value.trim()) {
-        state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'trainee', text: inp.value.trim(), at: new Date().toTimeString().slice(0, 5) });
-        saveState(); render();
+      const txt = inp?.value?.trim();
+      if (txt) {
+        state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'trainee', text: txt.slice(0, 500), at: new Date().toTimeString().slice(0, 5) });
+        saveState(); queueProfileSync(); render();
       }
     }
     else if (act === 'lib-src') { ui.libSource = btn.dataset.src; render(); }
     else if (act === 'open-ex-detail') { ui.modal = { type: 'ex-detail', id: btn.dataset.id }; renderModal(); }
     else if (act === 'add-ex-today') {
-      const dayKey = `${state.splitId}_${state.dayIdx}`;
-      state.extraDayExercises = state.extraDayExercises || {};
-      state.extraDayExercises[dayKey] = state.extraDayExercises[dayKey] || [];
-      if (!state.extraDayExercises[dayKey].includes(btn.dataset.id)) {
-        state.extraDayExercises[dayKey].push(btn.dataset.id);
+      const exId = btn.dataset.id;
+      if (ui.workoutActive && ui.workoutMode === 'empty') {
+        ui.emptyExerciseIds = ui.emptyExerciseIds || [];
+        if (!ui.emptyExerciseIds.includes(exId)) ui.emptyExerciseIds.push(exId);
+        ui.inWorkoutScreen = true;
+      } else {
+        const dayKey = `${state.splitId}_${state.dayIdx}`;
+        state.extraDayExercises = state.extraDayExercises || {};
+        state.extraDayExercises[dayKey] = state.extraDayExercises[dayKey] || [];
+        if (!state.extraDayExercises[dayKey].includes(exId)) {
+          state.extraDayExercises[dayKey].push(exId);
+        }
+        queueProfileSync();
       }
       ui.modal = null; state.planSubTab = 'routine'; saveState(); render();
-      showToast(ar ? 'تمت إضافة التمرين لجلسة اليوم' : 'Exercise added to today');
+      showToast(ar ? 'تمت إضافة التمرين لجلسة اليوم' : 'Exercise added to session');
     }
     else if (act === 'remove-extra-ex') {
-      const dayKey = `${state.splitId}_${state.dayIdx}`;
-      if (state.extraDayExercises?.[dayKey]) {
-        state.extraDayExercises[dayKey] = state.extraDayExercises[dayKey].filter((id) => id !== btn.dataset.id);
+      if (ui.workoutActive && ui.workoutMode === 'empty') {
+        ui.emptyExerciseIds = (ui.emptyExerciseIds || []).filter((id) => id !== btn.dataset.id);
         saveState(); render();
+      } else {
+        const dayKey = `${state.splitId}_${state.dayIdx}`;
+        if (state.extraDayExercises?.[dayKey]) {
+          state.extraDayExercises[dayKey] = state.extraDayExercises[dayKey].filter((id) => id !== btn.dataset.id);
+          saveState(); queueProfileSync(); render();
+        }
       }
     }
     else if (act === 'delete-custom-ex') {
-      state.customExercises = (state.customExercises || []).filter((e) => e.id !== btn.dataset.id);
-      ui.modal = null; saveState(); render();
+      const delId = btn.dataset.id;
+      state.customExercises = (state.customExercises || []).filter((e) => e.id !== delId);
+      ui.modal = null; saveState(); deleteCustomExerciseFromCloud(delId); render();
       showToast(ar ? 'تم حذف التمرين المخصص' : 'Custom exercise deleted');
     }
     else if (act === 'open-pose') { ui.pose.exercise = btn.dataset.pose || 'squat'; ui.modal = { type: 'pose' }; renderModal(); }
@@ -4040,7 +4906,7 @@
       }
       if (ui.pose.running || ui.pose.loading) {
         const vb = document.getElementById('pose-voice-btn');
-        if (vb) vb.textContent = ui.pose.voice ? '🔊' : '🔇';
+        if (vb) vb.innerHTML = ico(ui.pose.voice ? 'volume' : 'volumeOff', 16);
       } else {
         renderModal();
       }
@@ -4049,7 +4915,7 @@
     else if (act === 'open-swap') { ui.modal = { type: 'swap', orig: btn.dataset.orig }; renderModal(); }
     else if (act === 'do-swap') {
       state.customSwaps[`${state.splitId}_${state.dayIdx}_${btn.dataset.orig}`] = btn.dataset.new;
-      ui.modal = null; saveState(); render();
+      ui.modal = null; saveState(); queueProfileSync(); render();
     }
     else if (act === 'toggle-set-done') {
       const key = btn.dataset.key, idx = Number(btn.dataset.idx);
@@ -4070,11 +4936,13 @@
     }
     else if (act === 'stop-rest') { clearInterval(ui.restTimerId); ui.restRemaining = 0; render(); }
     else if (act === 'autofill-prev') {
-      const { exercises } = getActiveDayExercises();
-      exercises.forEach((item) => {
-        const actualId = state.customSwaps[`${state.splitId}_${state.dayIdx}_${item.id}`] || item.id;
+      const spec = getCurrentSessionSpec();
+      spec.exercises.forEach((item) => {
+        const actualId = spec.mode === 'routine'
+          ? (state.customSwaps[`${spec.prefixKey}_${item.id}`] || item.id)
+          : item.id;
         const prev = getPrevExerciseSets(actualId);
-        const key = `${state.splitId}_${state.dayIdx}_${actualId}`;
+        const key = `${spec.prefixKey}_${actualId}`;
         if (prev && state.activeSets[key]) {
           state.activeSets[key] = state.activeSets[key].map((r, i) => ({ ...r, kg: prev[i]?.kg ?? r.kg, reps: prev[i]?.reps ?? r.reps }));
         }
@@ -4082,27 +4950,52 @@
       saveState(); render(); showToast(ar ? 'تمت تعبئة الأوزان السابقة' : 'Previous weights filled');
     }
     else if (act === 'finish-workout') {
-      const { day, exercises } = getActiveDayExercises();
+      const spec = getCurrentSessionSpec();
       let vol = 0;
       const loggedEx = [];
-      exercises.forEach((item) => {
-        const actualId = state.customSwaps[`${state.splitId}_${state.dayIdx}_${item.id}`] || item.id;
-        const key = `${state.splitId}_${state.dayIdx}_${actualId}`;
+      spec.exercises.forEach((item) => {
+        const actualId = spec.mode === 'routine'
+          ? (state.customSwaps[`${spec.prefixKey}_${item.id}`] || item.id)
+          : item.id;
+        const key = `${spec.prefixKey}_${actualId}`;
         const rows = (state.activeSets[key] || []).filter((r) => r.done || Number(r.kg) > 0);
         if (rows.length) {
-          rows.forEach((r) => { vol += (Number(r.kg) || 0) * (Number(r.reps) || 0); });
-          loggedEx.push({ id: actualId, sets: rows.map((r) => ({ kg: Number(r.kg) || 0, reps: Number(r.reps) || 0, done: true })) });
+          const cleanSets = rows.map((r) => {
+            const kg = clampNum(r.kg, 0, 1000, 0);
+            const reps = clampInt(r.reps, 0, 200, 0);
+            vol += kg * reps;
+            return { kg, reps, done: true };
+          });
+          loggedEx.push({ id: actualId, sets: cleanSets });
         }
       });
       if (!loggedEx.length) { showToast(ar ? 'سجل مجموعة واحدة على الأقل أولاً!' : 'Log at least one set first!'); return; }
       const mins = Math.max(1, Math.floor((Date.now() - ui.sessionStartMs) / 60000));
-      state.workoutLogs.push({ id: 'w_' + Date.now(), date: todayISO(), splitId: state.splitId, dayName: ar ? day.ar : day.en, totalVolumeKg: Math.round(vol), durationMin: mins, exercises: loggedEx });
-      exercises.forEach((item) => {
-        const actualId = state.customSwaps[`${state.splitId}_${state.dayIdx}_${item.id}`] || item.id;
-        delete state.activeSets[`${state.splitId}_${state.dayIdx}_${actualId}`];
+      const newWorkout = {
+        id: 'w_' + Date.now(),
+        date: todayISO(),
+        splitId: spec.mode === 'empty' ? 'custom' : state.splitId,
+        dayName: spec.title,
+        totalVolumeKg: Math.round(vol),
+        durationMin: mins,
+        exercises: loggedEx
+      };
+      state.workoutLogs.push(newWorkout);
+      spec.exercises.forEach((item) => {
+        const actualId = spec.mode === 'routine'
+          ? (state.customSwaps[`${spec.prefixKey}_${item.id}`] || item.id)
+          : item.id;
+        delete state.activeSets[`${spec.prefixKey}_${actualId}`];
       });
+      if (spec.mode === 'empty') ui.emptyExerciseIds = [];
+      ui.workoutActive = false;
+      ui.inWorkoutScreen = false;
+      stopWorkoutClock();
       ui.sessionStartMs = Date.now();
-      saveState(); render(); showToast(ar ? `تم حفظ التمرين! الحجم: ${Math.round(vol)} كجم` : `Workout saved! ${Math.round(vol)} kg`);
+      saveState();
+      syncWorkoutToCloud(newWorkout);
+      render();
+      showToast(ar ? `تم حفظ التمرين! الحجم: ${Math.round(vol)} كجم` : `Workout saved! ${Math.round(vol)} kg`);
     }
     else if (act === 'food-cat') { ui.foodCat = btn.dataset.cat; render(); }
     else if (act === 'sa-ai-quick-log') {
@@ -4112,15 +5005,26 @@
       ui.aiFoodBusy = true; render();
       try {
         const parsed = await parseStandaloneMealText(raw);
+        let added = 0;
         parsed.forEach((m, idx) => {
-          state.foodLogs.push({
-            id: 'fl_' + Date.now() + '_' + idx, date: ui.foodDate, meal: ui.mealSlot,
-            nameAr: m.nameAr, nameEn: m.nameEn, cal: m.cal, p: m.p, c: m.c, f: m.f
-          });
+          const chk = validateMealInputs({ name: m.nameAr || m.nameEn, cal: m.cal, p: m.p, c: m.c, f: m.f });
+          if (!chk.ok) return;
+          const mealObj = {
+            id: 'fl_' + Date.now() + '_' + idx,
+            date: ui.foodDate,
+            meal: ui.mealSlot,
+            nameAr: String(m.nameAr || chk.name).slice(0, 120),
+            nameEn: String(m.nameEn || chk.name).slice(0, 120),
+            cal: chk.cal, p: chk.p, c: chk.c, f: chk.f,
+            source: 'ai_label'
+          };
+          state.foodLogs.push(mealObj);
+          syncMealToCloud(mealObj);
+          added++;
         });
         ui.aiFoodDraft = '';
         saveState();
-        showToast(ar ? `تم تسجيل ${parsed.length} صنف بالذكاء الاصطناعي` : `Logged ${parsed.length} item(s) via AI`);
+        showToast(ar ? `تم تسجيل ${added} صنف` : `Logged ${added} item(s)`);
       } finally {
         ui.aiFoodBusy = false; render();
       }
@@ -4138,15 +5042,26 @@
     else if (act === 'add-food') {
       const f = [...FOOD_PRESETS, ...(state.customFoods || [])].find((x) => x.id === btn.dataset.fid);
       if (f) {
-        state.foodLogs.push({
+        const cal = Math.round(f.cal * ui.portion);
+        const p = Math.round(f.p * ui.portion);
+        const c = Math.round(f.c * ui.portion);
+        const fat = Math.round(f.f * ui.portion);
+        const chk = validateMealInputs({ name: f.ar || f.en, cal, p, c, f: fat });
+        if (!chk.ok) { showToast(chk.error); return; }
+        const mealObj = {
           id: 'fl_' + Date.now(), date: ui.foodDate, meal: ui.mealSlot,
-          nameAr: `${f.ar} ×${ui.portion}`, nameEn: `${f.en} ×${ui.portion}`,
-          cal: Math.round(f.cal * ui.portion), p: Math.round(f.p * ui.portion), c: Math.round(f.c * ui.portion), f: Math.round(f.f * ui.portion)
-        });
-        saveState(); render(); showToast(ar ? 'تمت إضافة الوجبة' : 'Meal logged');
+          nameAr: `${f.ar} ×${ui.portion}`.slice(0, 120), nameEn: `${f.en} ×${ui.portion}`.slice(0, 120),
+          cal: chk.cal, p: chk.p, c: chk.c, f: chk.f, source: 'preset'
+        };
+        state.foodLogs.push(mealObj);
+        saveState(); syncMealToCloud(mealObj); render(); showToast(ar ? 'تمت إضافة الوجبة' : 'Meal logged');
       }
     }
-    else if (act === 'del-food') { state.foodLogs = state.foodLogs.filter((f) => f.id !== btn.dataset.id); saveState(); render(); }
+    else if (act === 'del-food') {
+      const delId = btn.dataset.id;
+      state.foodLogs = state.foodLogs.filter((f) => f.id !== delId);
+      saveState(); deleteMealFromCloud(delId); render();
+    }
     else if (act === 'lookup-barcode') { await runBarcodeLookup(); }
     else if (act === 'start-bc-cam') { await startBarcodeCam(); }
     else if (act === 'stop-bc-cam') { stopBarcodeCam(); }
@@ -4154,45 +5069,72 @@
     else if (act === 'log-scanned-food' && window.__lastScannedFood) {
       const it = window.__lastScannedFood;
       stopBarcodeCam();
-      state.foodLogs.push({ id: 'fl_' + Date.now(), date: ui.foodDate, meal: ui.mealSlot, nameAr: it.ar, nameEn: it.en, cal: it.cal, p: it.p, c: it.c, f: it.f });
-      ui.modal = null; saveState(); render(); showToast(ar ? 'تمت إضافة المنتج' : 'Product added');
+      const chk = validateMealInputs({ name: it.ar || it.en, cal: it.cal, p: it.p, c: it.c, f: it.f });
+      if (!chk.ok) { showToast(chk.error); return; }
+      const mealObj = {
+        id: 'fl_' + Date.now(), date: ui.foodDate, meal: ui.mealSlot,
+        nameAr: String(it.ar || chk.name).slice(0, 120), nameEn: String(it.en || chk.name).slice(0, 120),
+        cal: chk.cal, p: chk.p, c: chk.c, f: chk.f, source: 'scanner'
+      };
+      state.foodLogs.push(mealObj);
+      ui.modal = null; saveState(); syncMealToCloud(mealObj); render(); showToast(ar ? 'تمت إضافة المنتج' : 'Product added');
     }
     else if (act === 'save-custom-food') {
-      const name = document.getElementById('cf-name')?.value?.trim();
-      if (!name) { showToast(ar ? 'اكتب اسم الأكلة أولاً' : 'Enter food name first'); return; }
-      state.customFoods.push({
-        id: 'cf_' + Date.now(), ar: name, en: name, cat: 'custom',
-        cal: Number(document.getElementById('cf-cal')?.value || 200),
-        p: Number(document.getElementById('cf-p')?.value || 10),
-        c: Number(document.getElementById('cf-c')?.value || 20),
-        f: Number(document.getElementById('cf-f')?.value || 6),
-        cost: 20, barcode: document.getElementById('cf-bc')?.value?.trim() || ''
+      const chk = validateMealInputs({
+        name: document.getElementById('cf-name')?.value,
+        cal: document.getElementById('cf-cal')?.value || 200,
+        p: document.getElementById('cf-p')?.value || 10,
+        c: document.getElementById('cf-c')?.value || 20,
+        f: document.getElementById('cf-f')?.value || 6
       });
-      ui.modal = null; saveState(); render(); showToast(ar ? 'تم حفظ الأكلة المخصصة' : 'Custom food saved');
+      if (!chk.ok) { showToast(chk.error); return; }
+      const customFood = {
+        id: 'cf_' + Date.now(), ar: chk.name, en: chk.name, cat: 'custom',
+        cal: chk.cal, p: chk.p, c: chk.c, f: chk.f,
+        cost: 20, barcode: (document.getElementById('cf-bc')?.value?.trim() || '').slice(0, 32)
+      };
+      state.customFoods.push(customFood);
+      ui.modal = null; saveState(); syncCustomFoodToCloud(customFood); render(); showToast(ar ? 'تم حفظ الأكلة المخصصة' : 'Custom food saved');
     }
     else if (act === 'calc-label') {
       const p = Number(document.getElementById('lbl-p')?.value || 0);
       const c = Number(document.getElementById('lbl-c')?.value || 0);
       const f = Number(document.getElementById('lbl-f')?.value || 0);
       const cal = Math.round(p * 4 + c * 4 + f * 9);
-      state.foodLogs.push({ id: 'fl_' + Date.now(), date: ui.foodDate, meal: ui.mealSlot, nameAr: 'ملصق غذائي محلل', nameEn: 'Scanned Label', cal, p, c, f });
-      ui.modal = null; saveState(); render(); showToast(`${cal} kcal logged`);
+      const chk = validateMealInputs({ name: 'Scanned Label', cal, p, c, f });
+      if (!chk.ok) { showToast(chk.error); return; }
+      const mealObj = {
+        id: 'fl_' + Date.now(), date: ui.foodDate, meal: ui.mealSlot,
+        nameAr: 'ملصق غذائي محلل', nameEn: 'Scanned Label',
+        cal: chk.cal, p: chk.p, c: chk.c, f: chk.f, source: 'ai_label'
+      };
+      state.foodLogs.push(mealObj);
+      ui.modal = null; saveState(); syncMealToCloud(mealObj); render(); showToast(`${chk.cal} kcal logged`);
     }
     else if (act === 'save-custom-ex') {
-      const arN = document.getElementById('cex-ar')?.value?.trim();
-      const enN = document.getElementById('cex-en')?.value?.trim() || arN;
-      if (!arN) { showToast(ar ? 'اكتب اسم التمرين أولاً' : 'Enter exercise name first'); return; }
+      const chk = validateExerciseInputs({
+        nameAr: document.getElementById('cex-ar')?.value,
+        nameEn: document.getElementById('cex-en')?.value,
+        shortVideoUrl: document.getElementById('cex-vid')?.value,
+        steps: (document.getElementById('cex-steps')?.value || '').split('\n'),
+        cues: (document.getElementById('cex-cues')?.value || '').split('\n')
+      });
+      if (!chk.ok) { showToast(chk.error); return; }
       const mg = document.getElementById('cex-mg')?.value || 'Full Body';
       const eq = document.getElementById('cex-eq')?.value || 'Bodyweight';
-      state.customExercises.push({
-        id: 'cex_' + Date.now(), name_ar: arN, name_en: enN, muscle_group: mg, secondary_muscles: [],
+      const customEx = {
+        id: 'cex_' + Date.now(),
+        splitId: state.splitId,
+        dayIndex: state.dayIdx,
+        name_ar: chk.nameAr, name_en: chk.nameEn, muscle_group: mg, secondary_muscles: [],
         equipment: eq, difficulty: document.getElementById('cex-diff')?.value || 'Intermediate',
-        short_video_url: document.getElementById('cex-vid')?.value?.trim() || '',
-        execution_steps: (document.getElementById('cex-steps')?.value || '').split('\n').filter(Boolean),
-        form_cues: (document.getElementById('cex-cues')?.value || '').split('\n').filter(Boolean),
+        short_video_url: chk.shortVideoUrl,
+        execution_steps: chk.executionSteps,
+        form_cues: chk.formCues,
         is_custom: true, image_url: buildAmainoExerciseImage(mg, eq, true)
-      });
-      ui.modal = null; saveState(); render(); showToast(ar ? 'تمت إضافة التمرين المخصص' : 'Custom exercise added');
+      };
+      state.customExercises.push(customEx);
+      ui.modal = null; saveState(); syncCustomExerciseToCloud(customEx); render(); showToast(ar ? 'تمت إضافة التمرين المخصص' : 'Custom exercise added');
     }
     else if (act === 'beep-tempo') { playBeep(520, 0.12); setTimeout(() => playBeep(660, 0.15), 3000); setTimeout(() => playBeep(880, 0.15), 4000); }
     else if (act === 'ai-quick') { handleAIChat(btn.dataset.q); }
@@ -4206,20 +5148,35 @@
     }
     else if (act === 'chart-kind') { ui.chartKind = btn.dataset.kind; render(); }
     else if (act === 'save-body-log') {
-      const w = Number(document.getElementById('log-w')?.value || state.profile.weightKg);
-      const waist = Number(document.getElementById('log-waist')?.value || 88);
-      state.profile.weightKg = w;
-      state.bodyLogs.push({ date: todayISO(), weightKg: w, waistCm: waist });
-      saveState(); render(); showToast(ar ? 'تم تسجيل القياس' : 'Measurement saved');
+      const chk = validateBodyLogInputs(
+        document.getElementById('log-w')?.value ?? state.profile.weightKg,
+        document.getElementById('log-waist')?.value ?? 88
+      );
+      if (!chk.ok) { showToast(chk.error); return; }
+      const dIso = todayISO();
+      const entry = { id: `bl_${dIso}`, date: dIso, weightKg: chk.weightKg, waistCm: chk.waistCm };
+      state.profile.weightKg = chk.weightKg;
+      const existingIdx = (state.bodyLogs || []).findIndex((b) => b.date === dIso);
+      if (existingIdx >= 0) state.bodyLogs[existingIdx] = { ...state.bodyLogs[existingIdx], ...entry };
+      else state.bodyLogs.push(entry);
+      saveState(); syncBodyLogToCloud(entry); queueProfileSync(); render(); showToast(ar ? 'تم تسجيل القياس' : 'Measurement saved');
     }
     else if (act === 'repeat-workout') {
       const w = state.workoutLogs.find((x) => x.id === btn.dataset.id);
       if (w) {
-        state.splitId = w.splitId || state.splitId;
+        if (w.splitId && SPLITS.some((s) => s.id === w.splitId)) state.splitId = w.splitId;
+        const prefix = `${state.splitId}_${state.dayIdx}`;
         (w.exercises || []).forEach((ex) => {
-          state.activeSets[`${state.splitId}_${state.dayIdx}_${ex.id}`] = ex.sets.map((s) => ({ kg: s.kg, reps: s.reps, done: false }));
+          state.activeSets[`${prefix}_${ex.id}`] = ex.sets.map((s) => ({ kg: s.kg, reps: s.reps, done: false }));
         });
-        state.tab = 'plan'; state.planSubTab = 'routine'; saveState(); render(); showToast(ar ? 'تم تحميل أوزان التمرين' : 'Workout weights loaded');
+        ui.coachMode = false;
+        ui.workoutActive = true;
+        ui.inWorkoutScreen = true;
+        ui.workoutMode = 'routine';
+        ui.sessionStartMs = Date.now();
+        state.tab = 'plan'; state.planSubTab = 'routine';
+        startWorkoutClock();
+        saveState(); render(); showToast(ar ? 'تم تحميل أوزان التمرين' : 'Workout weights loaded');
       }
     }
     else if (act === 'export-json') {
@@ -4234,48 +5191,72 @@
     else if (act === 'save-client-plan') {
       const c = state.clients.find((x) => x.id === btn.dataset.id);
       if (c) {
+        const chk = validateClientInputs({
+          name: c.name,
+          weightKg: c.weightKg,
+          targetCalories: document.getElementById('cli-cal')?.value ?? c.targetCalories,
+          targetProtein: document.getElementById('cli-p')?.value ?? c.targetProtein,
+          targetCarbs: document.getElementById('cli-c')?.value ?? c.targetCarbs,
+          targetFat: document.getElementById('cli-f')?.value ?? c.targetFat,
+          coachNotes: document.getElementById('cli-notes')?.value ?? c.coachNotes
+        });
+        if (!chk.ok) { showToast(chk.error); return; }
         c.assignedSplitId = document.getElementById('cli-split')?.value || c.assignedSplitId;
-        c.targetCalories = Number(document.getElementById('cli-cal')?.value || c.targetCalories);
-        c.targetProtein = Number(document.getElementById('cli-p')?.value || c.targetProtein);
-        c.targetCarbs = Number(document.getElementById('cli-c')?.value || c.targetCarbs);
-        c.targetFat = Number(document.getElementById('cli-f')?.value || c.targetFat);
-        c.coachNotes = document.getElementById('cli-notes')?.value || c.coachNotes;
+        c.targetCalories = chk.targetCalories;
+        c.targetProtein = chk.targetProtein;
+        c.targetCarbs = chk.targetCarbs;
+        c.targetFat = chk.targetFat;
+        c.coachNotes = chk.coachNotes;
         if (c.id === 'cli_karim' || c.name.trim() === (state.profile.name || '').trim()) {
           state.splitId = c.assignedSplitId;
           state.coachTargetOverrides = { calories: c.targetCalories, protein: c.targetProtein, carbs: c.targetCarbs, fat: c.targetFat };
-          state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'coach', text: `تحديث البرنامج: ${c.coachNotes}`, at: new Date().toTimeString().slice(0, 5) });
+          state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'coach', text: `تحديث البرنامج: ${c.coachNotes}`.slice(0, 500), at: new Date().toTimeString().slice(0, 5) });
+          queueProfileSync();
         }
-        saveState(); render(); showToast(ar ? 'تم إرسال البرنامج للمتدرب!' : 'Plan assigned to client!');
+        saveState(); syncCoachClientToCloud(c); render(); showToast(ar ? 'تم إرسال البرنامج للمتدرب!' : 'Plan assigned to client!');
       }
     }
     else if (act === 'coach-send-msg') {
       const inp = document.getElementById('coach-msg-input');
-      if (inp && inp.value.trim()) {
-        state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'coach', text: inp.value.trim(), at: new Date().toTimeString().slice(0, 5) });
-        saveState(); render(); showToast(ar ? 'تم إرسال الرسالة' : 'Message sent');
+      const txt = inp?.value?.trim();
+      if (txt) {
+        state.coachMessages.push({ id: 'm_' + Date.now(), sender: 'coach', text: txt.slice(0, 500), at: new Date().toTimeString().slice(0, 5) });
+        saveState(); queueProfileSync(); render(); showToast(ar ? 'تم إرسال الرسالة' : 'Message sent');
       }
     }
     else if (act === 'save-new-client') {
-      const name = document.getElementById('nc-name')?.value?.trim();
-      if (!name) { showToast(ar ? 'اكتب اسم المتدرب أولاً' : 'Enter client name first'); return; }
-      const w = Number(document.getElementById('nc-w')?.value || 80);
-      const cal = Number(document.getElementById('nc-cal')?.value || 2400);
-      const id = 'cli_' + Date.now();
-      state.clients.push({
-        id, name, goal: 'cut', weightKg: w, compliancePct: 100, lastWorkoutDate: todayISO(), foodLoggedToday: false,
-        assignedSplitId: 'ul4', targetCalories: cal, targetProtein: 165, targetCarbs: 240, targetFat: 65,
-        coachNotes: 'أهلاً بك في التدريب!', weightHistory: [{ date: todayISO(), kg: w }]
+      const chk = validateClientInputs({
+        name: document.getElementById('nc-name')?.value,
+        weightKg: document.getElementById('nc-w')?.value || 80,
+        targetCalories: document.getElementById('nc-cal')?.value || 2400
       });
-      state.selectedClientId = id; ui.modal = null; saveState(); render();
+      if (!chk.ok) { showToast(chk.error); return; }
+      const id = 'cli_' + Date.now();
+      const cli = {
+        id, name: chk.name, goal: 'cut', weightKg: chk.weightKg, compliancePct: 100, lastWorkoutDate: todayISO(), foodLoggedToday: false,
+        assignedSplitId: 'ul4', targetCalories: chk.targetCalories, targetProtein: 165, targetCarbs: 240, targetFat: 65,
+        coachNotes: 'أهلاً بك في التدريب!', weightHistory: [{ date: todayISO(), kg: chk.weightKg }]
+      };
+      state.clients.push(cli);
+      state.selectedClientId = id; ui.modal = null; saveState(); syncCoachClientToCloud(cli); render();
     }
     else if (act === 'save-profile') {
-      state.profile.name = document.getElementById('pr-name')?.value || state.profile.name;
-      state.profile.weightKg = Number(document.getElementById('pr-w')?.value || state.profile.weightKg);
-      state.profile.heightCm = Number(document.getElementById('pr-h')?.value || state.profile.heightCm);
-      state.profile.age = Number(document.getElementById('pr-age')?.value || state.profile.age);
-      state.profile.sleepHours = Number(document.getElementById('pr-sleep')?.value || state.profile.sleepHours);
-      state.profile.goal = document.getElementById('pr-goal')?.value || state.profile.goal;
-      ui.modal = null; saveState(); render(); showToast(ar ? 'تم حفظ الملف الشخصي' : 'Profile saved');
+      const chk = validateProfileInputs({
+        name: document.getElementById('pr-name')?.value,
+        weightKg: document.getElementById('pr-w')?.value,
+        heightCm: document.getElementById('pr-h')?.value,
+        age: document.getElementById('pr-age')?.value,
+        sleepHours: document.getElementById('pr-sleep')?.value,
+        goal: document.getElementById('pr-goal')?.value
+      });
+      if (!chk.ok) { showToast(chk.error); return; }
+      state.profile.name = chk.data.name;
+      state.profile.weightKg = chk.data.weightKg;
+      state.profile.heightCm = chk.data.heightCm;
+      state.profile.age = chk.data.age;
+      state.profile.sleepHours = chk.data.sleepHours;
+      state.profile.goal = chk.data.goal;
+      ui.modal = null; saveState(); queueProfileSync(true); render(); showToast(ar ? 'تم حفظ الملف الشخصي' : 'Profile saved');
     }
     else if (act === 'save-reminders') {
       state.reminders.enabled = Boolean(document.getElementById('rem-en')?.checked);
@@ -4284,112 +5265,55 @@
       if (state.reminders.enabled && 'Notification' in window && Notification.permission === 'default') {
         try { await Notification.requestPermission(); } catch {}
       }
-      ui.modal = null; saveState(); render(); showToast(ar ? 'تم حفظ التذكيرات' : 'Reminders saved');
-    }
-    else if (act === 'auth-tab') {
-      ui.auth.tab = btn.dataset.tab === 'phone' ? 'phone' : 'email';
-      ui.auth.authError = '';
-      renderModal();
+      ui.modal = null; saveState(); queueProfileSync(); render(); showToast(ar ? 'تم حفظ التذكيرات' : 'Reminders saved');
     }
     else if (act === 'auth-email-mode') {
-      ui.auth.emailMode = btn.dataset.mode === 'signup' ? 'signup' : 'signin';
-      ui.auth.emailOtpSent = false;
+      const m = btn.dataset.mode;
+      ui.auth.emailMode = (m === 'signup' || m === 'reset') ? m : 'signin';
       ui.auth.authError = '';
+      ui.auth.authInfo = '';
       renderModal();
     }
     else if (act === 'auth-role') {
       ui.auth.role = btn.dataset.role === 'coach' ? 'coach' : 'trainee';
       renderModal();
     }
-    else if (act === 'auth-toggle-config') {
-      ui.auth.showConfig = !ui.auth.showConfig;
-      renderModal();
-    }
-    else if (act === 'auth-cancel-eotp') {
-      ui.auth.emailOtpSent = false;
-      ui.auth.authError = '';
-      renderModal();
-    }
-    else if (act === 'auth-change-phone') {
-      ui.auth.sentPhone = '';
-      ui.auth.authError = '';
-      renderModal();
-    }
-    else if (act === 'auth-google') { handleStandaloneAuthAction('google'); }
-    else if (act === 'auth-email-submit') { handleStandaloneAuthAction('email-submit'); }
-    else if (act === 'auth-send-email-otp') { handleStandaloneAuthAction('send-email-otp'); }
-    else if (act === 'auth-verify-email-otp') { handleStandaloneAuthAction('verify-email-otp'); }
-    else if (act === 'auth-resend-confirm') { handleStandaloneAuthAction('resend-confirm'); }
-    else if (act === 'auth-send-sms') { handleStandaloneAuthAction('send-sms'); }
-    else if (act === 'auth-resend-sms') { handleStandaloneAuthAction('resend-sms'); }
-    else if (act === 'auth-verify-sms') { handleStandaloneAuthAction('verify-sms'); }
-    else if (act === 'auth-signout') { handleStandaloneAuthAction('signout'); }
-    else if (act === 'save-cloud') {
-      state.cloud.supabaseUrl = document.getElementById('cl-url')?.value?.trim() || '';
-      state.cloud.supabaseAnon = document.getElementById('cl-anon')?.value?.trim() || '';
-      state.cloud.geminiKey = document.getElementById('cl-gem')?.value?.trim() || '';
-      supabaseClient = null;
-      ui.auth.authError = '';
-      ui.auth.showConfig = false;
-      const sb = await getSupabase();
+    else if (act === 'auth-google') { handleCloudAuthAction('google'); }
+    else if (act === 'auth-email-submit') { handleCloudAuthAction('email-submit'); }
+    else if (act === 'auth-signout') { handleCloudAuthAction('signout'); }
+    else if (act === 'retry-cloud-sync') {
+      const sb = await getSupabaseClient();
       if (sb) {
-        try {
-          const { data } = await sb.auth.getSession();
-          if (data?.session) applySupabaseSession(data.session);
-        } catch {}
+        const { data } = await sb.auth.getUser();
+        if (data?.user) {
+          await flushPendingOps(data.user.id);
+          await runInitialCloudSync(data.user);
+        } else {
+          await initCloudAuth();
+        }
       }
-      saveState(); renderModal(); render(); showToast(ar ? 'تم حفظ إعدادات السحابة' : 'Cloud settings saved');
     }
   });
 
   async function parseStandaloneMealText(text) {
-    const key = state.cloud.geminiKey?.trim();
-    if (key) {
+    if (ui.cloudSync.online && state.cloud.userId) {
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Parse this Egyptian/fitness meal text into JSON array of items [{nameAr,nameEn,cal,p,c,f}]. Return JSON only: "${text}"` }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+        const data = await invokeGeminiProxy({
+          mode: 'meal_parse_items',
+          text,
+          lang: state.lang === 'en' ? 'en' : 'ar'
         });
-        const data = await res.json();
-        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const arr = JSON.parse(rawJson);
-        if (Array.isArray(arr) && arr.length) {
-          return arr.map((x) => ({
-            nameAr: String(x.nameAr || text), nameEn: String(x.nameEn || text),
-            cal: Math.max(0, Math.round(Number(x.cal) || 0)),
-            p: Math.max(0, Math.round(Number(x.p) || 0)),
-            c: Math.max(0, Math.round(Number(x.c) || 0)),
-            f: Math.max(0, Math.round(Number(x.f) || 0)),
-          }));
-        }
-      } catch {}
-    } else if (state.cloud.supabaseUrl && state.cloud.supabaseAnon) {
-      try {
-        const res = await fetch(`${state.cloud.supabaseUrl.replace(/\/$/, '')}/functions/v1/gemini-proxy`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: state.cloud.supabaseAnon,
-            Authorization: `Bearer ${state.cloud.supabaseAnon}`,
-          },
-          body: JSON.stringify({ mode: 'meal_parse', text })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const parsed = JSON.parse(String(data?.text || '').replace(/```json|```/g, '').trim());
-          if (Number(parsed?.cal) > 0 || Number(parsed?.protein) > 0) {
-            return [{
-              nameAr: String(parsed.name || text),
-              nameEn: String(parsed.name || text),
-              cal: Math.max(0, Math.round(Number(parsed.cal) || 0)),
-              p: Math.max(0, Math.round(Number(parsed.protein) || 0)),
-              c: Math.max(0, Math.round(Number(parsed.carbs) || 0)),
-              f: Math.max(0, Math.round(Number(parsed.fat) || 0)),
-            }];
+        const rawJson = String(data?.text || '').replace(/```json|```/g, '').trim();
+        if (rawJson) {
+          const arr = JSON.parse(rawJson);
+          if (Array.isArray(arr) && arr.length) {
+            return arr.map((x) => ({
+              nameAr: String(x.nameAr || text), nameEn: String(x.nameEn || text),
+              cal: Math.max(0, Math.round(Number(x.cal) || 0)),
+              p: Math.max(0, Math.round(Number(x.p) || 0)),
+              c: Math.max(0, Math.round(Number(x.c) || 0)),
+              f: Math.max(0, Math.round(Number(x.f) || 0)),
+            }));
           }
         }
       } catch {}
@@ -4492,7 +5416,6 @@
     if (t.id === 'auth-email') { ui.auth.emailInput = t.value; return; }
     if (t.id === 'auth-pass') { ui.auth.passInput = t.value; return; }
     if (t.id === 'auth-name') { ui.auth.fullNameInput = t.value; return; }
-    if (t.id === 'auth-phone') { ui.auth.phoneInput = t.value; return; }
     if (t.dataset.act === 'update-plates') {
       ui.modal.kg = Number(t.value || 20);
       const out = document.getElementById('plate-calc-output');
@@ -4520,26 +5443,31 @@
       document.querySelector('[data-act="coach-send-msg"]')?.click();
     } else if (t.id === 'auth-pass') {
       e.preventDefault();
-      handleStandaloneAuthAction('email-submit');
-    } else if (t.id === 'auth-email-otp') {
+      handleCloudAuthAction('email-submit');
+    } else if (t.id === 'auth-email' && ui.auth.emailMode === 'reset') {
       e.preventDefault();
-      handleStandaloneAuthAction('verify-email-otp');
-    } else if (t.id === 'auth-phone') {
-      e.preventDefault();
-      handleStandaloneAuthAction('send-sms');
-    } else if (t.id === 'auth-sms-code') {
-      e.preventDefault();
-      handleStandaloneAuthAction('verify-sms');
+      handleCloudAuthAction('email-submit');
     }
   });
 
   document.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.dataset.setInput) {
+      const row = state.activeSets[t.dataset.key]?.[Number(t.dataset.idx)];
+      if (row) {
+        const chk = validateSetInput(t.dataset.setInput, t.value);
+        row[t.dataset.setInput] = chk.value;
+        t.value = String(chk.value);
+        saveState();
+        updateLiveSessionBadge();
+      }
+      return;
+    }
     if (t.dataset.select) {
       const k = t.dataset.select;
-      if (k === 'splitId') { state.splitId = t.value; state.dayIdx = 0; saveState(); render(); }
-      else if (k === 'mesoWeek') { state.mesoWeek = Number(t.value); saveState(); render(); }
-      else if (k === 'injury') { state.injury = t.value; saveState(); render(); }
+      if (k === 'splitId') { state.splitId = t.value; state.dayIdx = 0; saveState(); queueProfileSync(); render(); }
+      else if (k === 'mesoWeek') { state.mesoWeek = clampInt(t.value, 1, 8, 1); saveState(); queueProfileSync(); render(); }
+      else if (k === 'injury') { state.injury = t.value; saveState(); queueProfileSync(); render(); }
       else if (k === 'libMuscle') { ui.libMuscle = t.value; render(); }
       else if (k === 'libEquip') { ui.libEquip = t.value; render(); }
       else if (k === 'libDiff') { ui.libDiff = t.value; render(); }
@@ -4552,14 +5480,13 @@
       fr.onload = () => { state.progressPhotos[t.dataset.photo] = fr.result; saveState(); render(); };
       fr.readAsDataURL(t.files[0]);
     }
-    if (t.id === 'auth-cc') { ui.auth.countryCode = t.value; return; }
     if (t.id === 'import-json-file' && t.files?.[0]) {
       const fr = new FileReader();
       fr.onload = () => {
         try {
           const parsed = JSON.parse(fr.result);
           state = mergeLoadedState(parsed);
-          saveState(); render(); showToast(state.lang === 'ar' ? 'تم استيراد النسخة بنجاح' : 'Backup imported');
+          saveState(); queueProfileSync(); render(); showToast(state.lang === 'ar' ? 'تم استيراد النسخة بنجاح' : 'Backup imported');
         } catch { showToast('Invalid JSON'); }
       };
       fr.readAsText(t.files[0]);
@@ -4582,7 +5509,7 @@
   }, 60000);
 
   render();
-  initSupabaseAuth();
+  initCloudAuth();
 })();
 </script>
 </body>

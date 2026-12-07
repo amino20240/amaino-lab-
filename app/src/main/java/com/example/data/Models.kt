@@ -40,6 +40,8 @@ data class UserProfile(
     val waterCups: Int = 0,
     val waterDate: String = "",
     val onboarded: Boolean = false,
+    val plan: String = "free",
+    val role: String = "trainee",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )

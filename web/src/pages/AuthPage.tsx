@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Globe, Lock, Mail, Moon, Phone, RefreshCw, ShieldCheck, Sun, WifiOff } from 'lucide-react';
+import { Dumbbell, Globe, GraduationCap, Lock, Mail, Moon, Phone, RefreshCw, Shield, ShieldCheck, Smartphone, Sun, WifiOff } from 'lucide-react';
 import { useI18n } from '@/hooks/useI18n';
 import {
   normalizePhoneE164,
@@ -17,11 +17,11 @@ import { useAppStore } from '@/stores/useAppStore';
 import type { UserRole } from '@/types';
 
 const COUNTRY_CODES = [
-  { code: '+20', label: '🇪🇬 +20' },
-  { code: '+966', label: '🇸🇦 +966' },
-  { code: '+971', label: '🇦🇪 +971' },
-  { code: '+965', label: '🇰🇼 +965' },
-  { code: '+1', label: '🇺🇸 +1' },
+  { code: '+20', label: 'EG +20' },
+  { code: '+966', label: 'SA +966' },
+  { code: '+971', label: 'AE +971' },
+  { code: '+965', label: 'KW +965' },
+  { code: '+1', label: 'US +1' },
 ];
 
 export function AuthPage() {
@@ -186,17 +186,6 @@ export function AuthPage() {
         </div>
       </div>
 
-      {!isSupabaseConfigured && (
-        <div className="card" style={{ borderColor: 'var(--amber)' }}>
-          <div className="card-title" style={{ color: 'var(--amber)' }}>
-            ⚠️ {t.auth.configMissingTitle}
-          </div>
-          <p className="muted" style={{ margin: 0 }}>
-            {t.auth.configMissingDesc}
-          </p>
-        </div>
-      )}
-
       <div className="card">
         <h2 style={{ margin: '0 0 6px 0', fontSize: 18 }}>{t.auth.title}</h2>
         <p className="muted" style={{ margin: '0 0 14px 0' }}>
@@ -229,7 +218,8 @@ export function AuthPage() {
             className={`chip ${mode === 'phone' ? 'active' : ''}`}
             onClick={() => setMode('phone')}
           >
-            📱 {t.auth.phoneTab}
+            <Smartphone size={14} />
+            <span>{t.auth.phoneTab}</span>
           </button>
         </div>
 
@@ -242,14 +232,16 @@ export function AuthPage() {
                 className={`chip ${role === 'trainee' ? 'active' : ''}`}
                 onClick={() => setRole('trainee')}
               >
-                🏋️ {t.auth.roleTrainee}
+                <Dumbbell size={14} />
+                <span>{t.auth.roleTrainee}</span>
               </button>
               <button
                 type="button"
                 className={`chip ${role === 'coach' ? 'active' : ''}`}
                 onClick={() => setRole('coach')}
               >
-                🎓 {t.auth.roleCoach}
+                <GraduationCap size={14} />
+                <span>{t.auth.roleCoach}</span>
               </button>
             </div>
 
@@ -380,14 +372,16 @@ export function AuthPage() {
                     className={`chip ${role === 'trainee' ? 'active' : ''}`}
                     onClick={() => setRole('trainee')}
                   >
-                    🏋️ {t.auth.roleTrainee}
+                    <Dumbbell size={14} />
+                    <span>{t.auth.roleTrainee}</span>
                   </button>
                   <button
                     type="button"
                     className={`chip ${role === 'coach' ? 'active' : ''}`}
                     onClick={() => setRole('coach')}
                   >
-                    🎓 {t.auth.roleCoach}
+                    <GraduationCap size={14} />
+                    <span>{t.auth.roleCoach}</span>
                   </button>
                 </div>
               </>
@@ -510,7 +504,8 @@ export function AuthPage() {
             disabled={loading || !isSupabaseConfigured}
             onClick={() => void handleOAuth('google')}
           >
-            🔵 {t.auth.googleBtn}
+            <Globe size={15} />
+            <span>{t.auth.googleBtn}</span>
           </button>
           <button
             type="button"
@@ -518,7 +513,8 @@ export function AuthPage() {
             disabled={loading || !isSupabaseConfigured}
             onClick={() => void handleOAuth('apple')}
           >
-             {t.auth.appleBtn}
+            <Shield size={15} />
+            <span>{t.auth.appleBtn}</span>
           </button>
         </div>
 

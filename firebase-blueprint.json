@@ -29,6 +29,8 @@
         "waterCups": { "type": "integer", "description": "Today's water intake in cups." },
         "waterDate": { "type": "string", "description": "ISO date for waterCups counter." },
         "onboarded": { "type": "boolean", "description": "Whether initial profile setup is complete." },
+        "plan": { "type": "string", "enum": ["free", "pro", "coach"], "description": "Subscription tier (defaults to free; immutable from client)." },
+        "role": { "type": "string", "enum": ["trainee", "coach"], "description": "Active user role." },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
       },
@@ -36,7 +38,7 @@
         "userId", "name", "sex", "age", "weightKg", "heightCm", "goal", "actMultiplier",
         "targetKcal", "targetProtein", "targetCarbs", "targetFat", "splitId", "equip",
         "injury", "mesoWeek", "syncNutr", "timeCrunch", "deloadToday", "lang",
-        "darkTheme", "waterCups", "waterDate", "onboarded", "createdAt", "updatedAt"
+        "darkTheme", "waterCups", "waterDate", "onboarded", "plan", "role", "createdAt", "updatedAt"
       ]
     },
     "WorkoutSession": {

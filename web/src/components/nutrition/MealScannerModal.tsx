@@ -13,7 +13,6 @@ interface MealScannerModalProps {
 
 export function MealScannerModal({ open, onClose }: MealScannerModalProps) {
   const { t, isAr } = useI18n();
-  const apiKey = useAppStore((s) => s.profile.geminiApiKey);
   const addMeal = useAppStore((s) => s.addMeal);
   const showToast = useAppStore((s) => s.showToast);
 
@@ -28,7 +27,7 @@ export function MealScannerModal({ open, onClose }: MealScannerModalProps) {
     setScanned(null);
     try {
       const dataUrl = await readFileAsDataUrl(file);
-      const res = await analyzeMealImage(dataUrl, mode, apiKey, isAr);
+      const res = await analyzeMealImage(dataUrl, mode, isAr);
       setScanned(res);
       setServings(1);
     } finally {

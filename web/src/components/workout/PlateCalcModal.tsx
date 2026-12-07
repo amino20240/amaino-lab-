@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Disc } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import { calculateBarbellPlates } from '@/utils/calculations';
@@ -16,7 +17,16 @@ export function PlateCalcModal({ open, onClose }: PlateCalcModalProps) {
   const summary = plates.length ? plates.map((p) => `${p.weightKg}kg`).join(' + ') : t.plan.emptyBar;
 
   return (
-    <Modal open={open} title={`🔩 ${t.plan.plateTitle}`} onClose={onClose}>
+    <Modal
+      open={open}
+      title={
+        <>
+          <Disc size={16} />
+          <span>{t.plan.plateTitle}</span>
+        </>
+      }
+      onClose={onClose}
+    >
       <label className="field-label">{t.plan.targetWeightKg}</label>
       <input
         className="input"

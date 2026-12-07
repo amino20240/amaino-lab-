@@ -134,6 +134,7 @@ class FirestoreRepository(
                     "waterCups" to profile.waterCups.coerceIn(0, 20),
                     "waterDate" to safeWaterDate,
                     "onboarded" to profile.onboarded,
+                    "role" to (if (profile.role == "coach") "coach" else "trainee"),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
                 docRef.update(updates).await()
@@ -163,6 +164,8 @@ class FirestoreRepository(
                     "waterCups" to profile.waterCups.coerceIn(0, 20),
                     "waterDate" to safeWaterDate,
                     "onboarded" to profile.onboarded,
+                    "plan" to "free",
+                    "role" to (if (profile.role == "coach") "coach" else "trainee"),
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Download, Send } from 'lucide-react';
+import { Bell, Download, Droplets, Dumbbell, Send, Utensils } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import {
@@ -65,7 +65,16 @@ export function RemindersModal({
   const permBadgeClass = perm === 'granted' ? 'ok' : perm === 'denied' ? 'err' : 'warn';
 
   return (
-    <Modal open={open} title={`🔔 ${t.reminders.title}`} onClose={onClose}>
+    <Modal
+      open={open}
+      title={
+        <>
+          <Bell size={16} />
+          <span>{t.reminders.title}</span>
+        </>
+      }
+      onClose={onClose}
+    >
       <div
         className="stat-box"
         style={{
@@ -109,7 +118,10 @@ export function RemindersModal({
 
       <div className="stat-box" style={{ marginBottom: 8 }}>
         <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 700 }}>🏋️ {t.reminders.workoutLbl}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Dumbbell size={14} />
+            <span>{t.reminders.workoutLbl}</span>
+          </span>
           <input
             type="checkbox"
             checked={reminders.workoutEnabled}
@@ -130,7 +142,10 @@ export function RemindersModal({
 
       <div className="stat-box" style={{ marginBottom: 8 }}>
         <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 700 }}>💧 {t.reminders.waterLbl}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Droplets size={14} />
+            <span>{t.reminders.waterLbl}</span>
+          </span>
           <input
             type="checkbox"
             checked={reminders.waterEnabled}
@@ -155,7 +170,10 @@ export function RemindersModal({
 
       <div className="stat-box" style={{ marginBottom: 8 }}>
         <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 700 }}>🥗 {t.reminders.mealLbl}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Utensils size={14} />
+            <span>{t.reminders.mealLbl}</span>
+          </span>
           <input
             type="checkbox"
             checked={reminders.mealEnabled}

@@ -76,7 +76,7 @@ export function CoachPage() {
     rec.start();
   };
 
-  const hasCloudKey = hasCloudAiAvailable(profile.geminiApiKey);
+  const hasCloudKey = hasCloudAiAvailable();
 
   return (
     <div className="card">

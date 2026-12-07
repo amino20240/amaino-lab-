@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Utensils } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import { useAppStore } from '@/stores/useAppStore';
@@ -65,7 +65,16 @@ export function CustomFoodModal({ open, mealType, dateISO, onClose }: CustomFood
   };
 
   return (
-    <Modal open={open} title={`🍲 ${t.food.customFoodTitle}`} onClose={onClose}>
+    <Modal
+      open={open}
+      title={
+        <>
+          <Utensils size={16} />
+          <span>{t.food.customFoodTitle}</span>
+        </>
+      }
+      onClose={onClose}
+    >
       <div className="grid-2" style={{ marginBottom: 8 }}>
         <input
           className="input"

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Film, Plus, Search } from 'lucide-react';
+import { BookOpen, Film, Plus, Search } from 'lucide-react';
 import {
   EQUIPMENT_TYPE_LIST,
   EXERCISE_LIBRARY,
@@ -56,7 +56,10 @@ export function ExerciseLibraryView({
     <div>
       <div className="card">
         <div className="card-title">
-          <span>📚 {t.exerciseLib.title}</span>
+          <span className="card-title-inline">
+            <BookOpen size={16} />
+            <span>{t.exerciseLib.title}</span>
+          </span>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="badge ok">
               {filtered.length} / {combinedLibrary.length} {t.exerciseLib.countSuffix}

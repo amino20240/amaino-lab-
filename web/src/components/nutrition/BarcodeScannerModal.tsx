@@ -213,7 +213,16 @@ export function BarcodeScannerModal({ open, mealType, dateISO, onClose }: Barcod
   };
 
   return (
-    <Modal open={open} title={`🏷️ ${t.food.barcodeTitle}`} onClose={onClose}>
+    <Modal
+      open={open}
+      title={
+        <>
+          <Barcode size={16} />
+          <span>{t.food.barcodeTitle}</span>
+        </>
+      }
+      onClose={onClose}
+    >
       <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
         <input
           className="input"

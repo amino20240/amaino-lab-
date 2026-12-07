@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 
 interface ModalProps {
   open: boolean;
-  title: string;
+  title: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }
@@ -21,7 +21,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       <div className="modal-card">
         <div className="modal-sheet-handle" aria-hidden="true" />
         <div className="card-title">
-          <span>{title}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>{title}</span>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={15} />
           </button>

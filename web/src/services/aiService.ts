@@ -21,12 +21,8 @@ export interface ParsedQuickMeal {
   fat: number;
 }
 
-export function hasCloudAiAvailable(personalApiKey?: string): boolean {
-  return Boolean(
-    personalApiKey?.trim() ||
-      import.meta.env.VITE_GEMINI_API_KEY?.trim() ||
-      isSupabaseConfigured
-  );
+export function hasCloudAiAvailable(): boolean {
+  return Boolean(isSupabaseConfigured);
 }
 
 async function callGeminiProxy(body: Record<string, unknown>): Promise<string | null> {
@@ -46,36 +42,11 @@ async function callGeminiProxy(body: Record<string, unknown>): Promise<string | 
 }
 
 export async function askCoachAi(prompt: string, ctx: CoachContext): Promise<string> {
-  const directKey =
-    ctx.profile.geminiApiKey.trim() || import.meta.env.VITE_GEMINI_API_KEY?.trim() || '';
   const adTdee = calculateAdaptiveTDEE(ctx.bodyLogs, ctx.meals);
   const isAr = ctx.profile.lang === 'ar';
   const systemContext = `You are Amaino Lab AI Coach. User: ${ctx.profile.name}, Weight: ${ctx.profile.weightKg}kg, Goal: ${ctx.profile.goal}, Target: ${ctx.profile.targetKcal}kcal/${ctx.profile.targetProtein}gP, Readiness: ${ctx.readiness}%, Today Intake: ${ctx.todayKcal}kcal/${ctx.todayProtein}gP, Adaptive TDEE: ${adTdee ?? 'N/A'}. Answer concisely in ${isAr ? 'Arabic' : 'English'}.`;
 
-  // 1. Advanced personal/env key override (if explicitly entered)
-  if (directKey) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(directKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${systemContext}\nUser Question: ${prompt}` }] }],
-          }),
-        }
-      );
-      if (res.ok) {
-        const json = await res.json();
-        const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) return reply;
-      }
-    } catch {
-      // Fall through to Edge Proxy / local fallback
-    }
-  }
-
-  // 2. Production-safe Supabase Edge Function proxy (keeps GEMINI_API_KEY on server)
+  // Route strictly through Supabase Edge Function proxy (GEMINI_API_KEY lives only on server)
   const proxyReply = await callGeminiProxy({
     mode: 'chat',
     prompt,
@@ -84,7 +55,7 @@ export async function askCoachAi(prompt: string, ctx: CoachContext): Promise<str
   });
   if (proxyReply) return proxyReply;
 
-  // 3. Deterministic offline coaching fallback
+  // Deterministic offline coaching fallback
   return buildLocalCoachReply(prompt, ctx, adTdee);
 }
 
@@ -127,10 +98,8 @@ function parseScannedMealJson(rawText: string, mode: 'meal' | 'label', isAr: boo
 export async function analyzeMealImage(
   base64DataUrl: string,
   mode: 'meal' | 'label',
-  apiKey: string,
   isAr: boolean
 ): Promise<ScannedMeal> {
-  const directKey = apiKey.trim() || import.meta.env.VITE_GEMINI_API_KEY?.trim() || '';
   if (base64DataUrl.includes(',')) {
     const [meta, data] = base64DataUrl.split(',');
     const mimeType = meta.match(/data:(.*?);/)?.[1] || 'image/jpeg';
@@ -138,34 +107,6 @@ export async function analyzeMealImage(
       mode === 'meal'
         ? 'Estimate meal name, calories, protein(g), carbs(g), fat(g), and servingInfo from this food image. Return strict JSON: {"name":"","cal":0,"protein":0,"carbs":0,"fat":0,"servingInfo":""}'
         : 'Extract nutrition facts label values for 1 serving. Return strict JSON: {"name":"","cal":0,"protein":0,"carbs":0,"fat":0,"servingInfo":""}';
-
-    if (directKey) {
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(directKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [{ text: instruction }, { inlineData: { mimeType, data } }],
-                },
-              ],
-            }),
-          }
-        );
-
-        if (res.ok) {
-          const json = await res.json();
-          const rawText: string = json?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-          const parsed = parseScannedMealJson(rawText, mode, isAr);
-          if (parsed) return parsed;
-        }
-      } catch {
-        // Fall through to Edge Proxy / fallback
-      }
-    }
 
     const proxyText = await callGeminiProxy({
       mode: 'vision',
@@ -251,37 +192,11 @@ function parseMealJson(rawText: string, cleanedInput: string): ParsedQuickMeal |
 
 export async function parseNaturalMealInput(
   text: string,
-  apiKey: string,
   isAr: boolean
 ): Promise<ParsedQuickMeal> {
   const cleanedInput = text.trim();
-  const directKey = apiKey.trim() || import.meta.env.VITE_GEMINI_API_KEY?.trim() || '';
 
   if (cleanedInput) {
-    if (directKey) {
-      try {
-        const instruction = `Parse this natural meal description into realistic nutritional totals (including Egyptian dishes if mentioned): "${cleanedInput}". Return strict JSON ONLY: {"name":"","cal":0,"protein":0,"carbs":0,"fat":0}`;
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(directKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: instruction }] }],
-            }),
-          }
-        );
-        if (res.ok) {
-          const json = await res.json();
-          const rawText: string = json?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-          const parsed = parseMealJson(rawText, cleanedInput);
-          if (parsed) return parsed;
-        }
-      } catch {
-        // Fall through to Edge Proxy / local fallback
-      }
-    }
-
     const proxyText = await callGeminiProxy({
       mode: 'meal_parse',
       text: cleanedInput,

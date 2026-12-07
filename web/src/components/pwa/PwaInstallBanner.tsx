@@ -1,4 +1,4 @@
-import { Download, RefreshCw, WifiOff, X } from 'lucide-react';
+import { Download, RefreshCw, Smartphone, Sparkles, WifiOff, X } from 'lucide-react';
 import { useI18n } from '@/hooks/useI18n';
 import { useAppStore } from '@/stores/useAppStore';
 
@@ -58,7 +58,10 @@ export function PwaInstallBanner({
             padding: '10px 14px',
           }}
         >
-          <span style={{ fontSize: 13, fontWeight: 700 }}>✨ {t.pwa.updateReady}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Sparkles size={14} />
+            <span>{t.pwa.updateReady}</span>
+          </span>
           <button type="button" className="btn btn-sm" onClick={onApplyUpdate}>
             <RefreshCw size={14} />
             <span>{t.pwa.updateBtn}</span>
@@ -79,7 +82,10 @@ export function PwaInstallBanner({
           }}
         >
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 800, fontSize: 13 }}>📲 {t.pwa.installTitle}</div>
+            <div style={{ fontWeight: 800, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Smartphone size={14} />
+              <span>{t.pwa.installTitle}</span>
+            </div>
             <div className="muted" style={{ marginTop: 2 }}>
               {canInstall ? t.pwa.installSub : t.pwa.iosHint}
             </div>

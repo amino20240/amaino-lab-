@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw, RotateCcw, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react';
+import { Activity, Camera, RefreshCw, RotateCcw, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react';
 import { Modal } from '@/components/layout/Modal';
 import { useI18n } from '@/hooks/useI18n';
 import { detectPoseFrame, loadPoseLandmarker } from '@/services/poseService';
@@ -226,9 +226,21 @@ export function FormCamModal({ open, initialExercise = 'squat', onClose }: FormC
       : 'pose-feedback';
 
   return (
-    <Modal open={open} title={`📷 ${t.plan.formCamTitle}`} onClose={onClose}>
+    <Modal
+      open={open}
+      title={
+        <>
+          <Camera size={16} />
+          <span>{t.plan.formCamTitle}</span>
+        </>
+      }
+      onClose={onClose}
+    >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <span className="badge ok">🤖 {t.pose.badge}</span>
+        <span className="badge ok" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Activity size={12} />
+          <span>{t.pose.badge}</span>
+        </span>
         {camActive && modelState === 'ready' && (
           <span className="badge">{t.pose.modelReady}</span>
         )}

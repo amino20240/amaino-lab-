@@ -46,6 +46,8 @@ export interface AppState {
   syncStatus: SyncStatus;
   lastSyncedAt: number | null;
   syncQueue: SyncQueueItem[];
+  migratedUserIds: string[];
+  lastOwnerUserId: string | null;
 
   tab: TabId;
   toastMessage: string | null;
@@ -215,7 +217,6 @@ const initialProfile: UserProfile = {
   darkTheme: true,
   waterCups: 3,
   waterDate: todayISO(),
-  geminiApiKey: '',
 };
 
 const initialClients: CoachClient[] = [
@@ -374,6 +375,8 @@ export const useAppStore = create<AppState>()(
         syncStatus: 'local_only',
         lastSyncedAt: null,
         syncQueue: [],
+        migratedUserIds: [],
+        lastOwnerUserId: null,
 
         tab: 'home',
         toastMessage: null,
@@ -502,7 +505,12 @@ export const useAppStore = create<AppState>()(
             try {
               const cloud = await pullCloudSnapshot(user.id);
               if (cloud) {
+                let migrationQueue: SyncQueueItem[] = [];
                 set((s) => {
+                  const alreadyMigrated = s.migratedUserIds.includes(user.id);
+                  const canMigrateLocal =
+                    !alreadyMigrated && (!s.lastOwnerUserId || s.lastOwnerUserId === user.id);
+
                   const latestAssign = cloud.coachAssignments[0];
                   const nextProfile: UserProfile = {
                     ...s.profile,
@@ -519,6 +527,138 @@ export const useAppStore = create<AppState>()(
                         }
                       : {}),
                   };
+
+                  let q = s.syncQueue;
+                  if (canMigrateLocal) {
+                    const hasUserLocalData =
+                      s.workouts.length > 0 ||
+                      s.meals.length > 0 ||
+                      s.customFoods.length > 0 ||
+                      s.customExercises.length > 0 ||
+                      s.bodyLogs.some((b) => b.id !== 'b_init') ||
+                      s.hasCompletedOnboarding;
+
+                    if (hasUserLocalData) {
+                      const cloudWorkoutIds = new Set(cloud.workouts.map((w) => w.id));
+                      const cloudMealIds = new Set(cloud.meals.map((m) => m.id));
+                      const cloudBodyIds = new Set(cloud.bodyLogs.map((b) => b.id));
+                      const cloudFoodIds = new Set(cloud.customFoods.map((cf) => cf.id));
+                      const cloudExIds = new Set(cloud.customExercises.map((ce) => ce.id));
+
+                      if (!cloud.profile.name && s.hasCompletedOnboarding) {
+                        q = enqueueItem(q, {
+                          table: 'profiles',
+                          op: 'upsert',
+                          recordId: user.id,
+                          payload: profileToDbRow(user.id, { ...s.profile, email: user.email || s.profile.email }),
+                        });
+                      }
+                      s.workouts.forEach((w) => {
+                        if (!cloudWorkoutIds.has(w.id)) {
+                          q = enqueueItem(q, {
+                            table: 'workout_sessions',
+                            op: 'upsert',
+                            recordId: w.id,
+                            payload: {
+                              id: w.id,
+                              ts: w.ts,
+                              date_iso: w.dateISO,
+                              day_name: w.dayName,
+                              split_id: w.splitId,
+                              completed_sets: w.completedSets,
+                              total_volume: w.totalVolume,
+                              duration_sec: w.durationSec,
+                              muscles: w.muscles,
+                              exercise_logs: w.exercises ?? [],
+                              updated_at: new Date().toISOString(),
+                            },
+                          });
+                        }
+                      });
+                      s.meals.forEach((m) => {
+                        if (!cloudMealIds.has(m.id)) {
+                          q = enqueueItem(q, {
+                            table: 'meal_logs',
+                            op: 'upsert',
+                            recordId: m.id,
+                            payload: {
+                              id: m.id,
+                              date_iso: m.dateISO,
+                              name: m.name,
+                              cal: m.cal,
+                              protein: m.protein,
+                              carbs: m.carbs,
+                              fat: m.fat,
+                              meal_type: m.mealType ?? 'lunch',
+                              servings: m.servings ?? 1,
+                              barcode: m.barcode ?? '',
+                              source: m.source,
+                              updated_at: new Date().toISOString(),
+                            },
+                          });
+                        }
+                      });
+                      s.customFoods.forEach((cf) => {
+                        if (!cloudFoodIds.has(cf.id)) {
+                          q = enqueueItem(q, {
+                            table: 'custom_foods',
+                            op: 'upsert',
+                            recordId: cf.id,
+                            payload: {
+                              id: cf.id,
+                              name_ar: cf.nameAr,
+                              name_en: cf.nameEn ?? '',
+                              serving_label: cf.servingLabel,
+                              cal: cf.cal,
+                              protein: cf.protein,
+                              carbs: cf.carbs,
+                              fat: cf.fat,
+                              cost_egp: cf.costEgp,
+                              barcode: cf.barcode ?? '',
+                              updated_at: new Date().toISOString(),
+                            },
+                          });
+                        }
+                      });
+                      s.bodyLogs.forEach((b) => {
+                        if (!cloudBodyIds.has(b.id) && (b.id !== 'b_init' || cloud.bodyLogs.length === 0)) {
+                          q = enqueueItem(q, {
+                            table: 'body_logs',
+                            op: 'upsert',
+                            recordId: b.id,
+                            payload: {
+                              id: b.id,
+                              date_iso: b.dateISO,
+                              weight_kg: b.weightKg,
+                              chest_cm: b.chestCm ?? null,
+                              waist_cm: b.waistCm ?? null,
+                              arm_cm: b.armCm ?? null,
+                              updated_at: new Date().toISOString(),
+                            },
+                          });
+                        }
+                      });
+                      s.customExercises.forEach((ce) => {
+                        if (!cloudExIds.has(ce.id)) {
+                          q = enqueueItem(q, {
+                            table: 'custom_exercises',
+                            op: 'upsert',
+                            recordId: ce.id,
+                            payload: {
+                              id: ce.id,
+                              split_id: ce.splitId,
+                              day_index: ce.dayIndex,
+                              name: ce.name,
+                              sets: ce.sets,
+                              reps: ce.reps,
+                              updated_at: new Date().toISOString(),
+                            },
+                          });
+                        }
+                      });
+                    }
+                  }
+                  migrationQueue = q;
 
                   return {
                     profile: nextProfile,
@@ -546,10 +686,16 @@ export const useAppStore = create<AppState>()(
                       cloud.workouts.length > 0 ||
                       cloud.meals.length > 0 ||
                       cloud.bodyLogs.length > 1,
+                    syncQueue: q,
+                    migratedUserIds: alreadyMigrated ? s.migratedUserIds : [...s.migratedUserIds, user.id],
+                    lastOwnerUserId: user.id,
                     syncStatus: 'synced',
                     lastSyncedAt: Date.now(),
                   };
                 });
+                if (migrationQueue.length > 0) {
+                  await get().syncNow();
+                }
               }
             } catch {
               set({ syncStatus: 'error' });
@@ -1037,8 +1183,8 @@ export const useAppStore = create<AppState>()(
           const exLabel = s.profile.lang === 'ar' ? ex.name_ar : ex.name_en;
           const noteText =
             s.profile.lang === 'ar'
-              ? `🎬 أضاف لك الكابتن تمريناً خاصاً جديداً: ${exLabel} (${ex.muscle_group} • ${ex.equipment})`
-              : `🎬 Coach assigned a custom exercise: ${exLabel} (${ex.muscle_group} • ${ex.equipment})`;
+              ? `أضاف لك الكابتن تمريناً خاصاً جديداً: ${exLabel} (${ex.muscle_group} • ${ex.equipment})`
+              : `Coach assigned a custom exercise: ${exLabel} (${ex.muscle_group} • ${ex.equipment})`;
           get().sendCoachMessage(clientId, noteText, 'coach');
         },
 
@@ -1386,8 +1532,8 @@ export const useAppStore = create<AppState>()(
 
           const msgText =
             get().profile.lang === 'ar'
-              ? `📋 تم تحديث خطتك: جدول (${payload.splitId}) • ${payload.targetKcal} سعرة (${payload.targetProtein}P / ${payload.targetCarbs}C / ${payload.targetFat}F)${payload.notes ? `\nملاحظة: ${payload.notes}` : ''}`
-              : `📋 Plan Updated: Split (${payload.splitId}) • ${payload.targetKcal} kcal (${payload.targetProtein}P / ${payload.targetCarbs}C / ${payload.targetFat}F)${payload.notes ? `\nNote: ${payload.notes}` : ''}`;
+              ? `تم تحديث خطتك: جدول (${payload.splitId}) • ${payload.targetKcal} سعرة (${payload.targetProtein}P / ${payload.targetCarbs}C / ${payload.targetFat}F)${payload.notes ? `\nملاحظة: ${payload.notes}` : ''}`
+              : `Plan Updated: Split (${payload.splitId}) • ${payload.targetKcal} kcal (${payload.targetProtein}P / ${payload.targetCarbs}C / ${payload.targetFat}F)${payload.notes ? `\nNote: ${payload.notes}` : ''}`;
 
           set((s) => {
             const updatedClient: CoachClient = {
@@ -1651,6 +1797,8 @@ export const useAppStore = create<AppState>()(
         authMode: state.authMode,
         authUser: state.authUser,
         syncQueue: state.syncQueue,
+        migratedUserIds: state.migratedUserIds,
+        lastOwnerUserId: state.lastOwnerUserId,
         lastSyncedAt: state.lastSyncedAt,
         tab: state.tab,
         profile: state.profile,

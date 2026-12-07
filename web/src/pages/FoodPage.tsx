@@ -146,7 +146,7 @@ export function FoodPage() {
     if (!query || aiQuickBusy) return;
     setAiQuickBusy(true);
     try {
-      const parsed = await parseNaturalMealInput(query, profile.geminiApiKey, profile.lang === 'ar');
+      const parsed = await parseNaturalMealInput(query, profile.lang === 'ar');
       addMeal({
         name: parsed.name,
         cal: parsed.cal,
